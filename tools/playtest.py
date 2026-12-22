@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Run an emulator script against the built ROM, with symbols filled in.
+"""Run an emulator script against the built ROM.
 
-The emulator's --script language addresses memory by number, and the
-numbers move every build. Write {name} in a script instead, and this
-fills in the address of that symbol from the ELF. {name+1} works too.
+Scripts name the program's variables directly (poke first_stage 2): the
+emulator reads their addresses from the .sym file beside the ROM. This
+fills in {out}, the folder for screenshots, and {stage}, from 0.
 
 Built-in scripts (pass the name instead of a file):
   boss     warp to the end of the stage, fight the boss invulnerable,
@@ -18,53 +18,41 @@ Usage:
 """
 
 import argparse
-import re
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-BUILD = ROOT / "build" / "llvm-mos" / "release"
+BUILD = ROOT / "build" / "llvm-mos" / "release" / "MegaGammaForce"
 ROM = BUILD / "MegaGammaForce.rp6502"
-ELF = BUILD / "MegaGammaForce.elf"
-NM = Path.home() / ".rp6502" / "llvm-mos" / "bin" / "llvm-nm"
-EMU = ROOT / "tools" / "rp6502-emu"
+# The build puts the emulator beside the ROM.
+EMU = BUILD / ("rp6502-emu.exe" if sys.platform == "win32" else "rp6502-emu")
 
-KEEP_ALIVE = "poke {invuln} 0xC8\npoke {pl_lives} 3\n"
+KEEP_ALIVE = "poke invuln 0xC8\npoke pl_lives 3\n"
 
 BUILTIN = {
     "boss": (
-        "run 60\npoke {first_stage} {stage}\npress z\nrun 2\nrelease z\nrun 100\n"
+        "run 60\npoke first_stage {stage}\npress z\nrun 2\nrelease z\nrun 100\n"
         # View near the top of the map, distance near the end, no waves left,
         # the sky (if any) at its empty top.
-        "poke {view_top} 0x40 0x01\npoke {bg_distance} 0x00 0x0B\npoke {next_wave} 99\npoke {sky_top} 0 0\n"
+        "poke view_top 0x40 0x01\npoke bg_distance 0x00 0x0B\npoke next_wave 99\npoke sky_top 0 0\n"
         "run 200\nshot \"{out}/boss_warning.png\"\nrun 260\n"
         + "".join(
-            f"press {k}\n" + (KEEP_ALIVE + "run 100\n") * 4 + f"dump {{lag_frames}} 2\nshot \"{{out}}/boss_{i}.png\"\nrelease {k}\n"
+            f"press {k}\n" + (KEEP_ALIVE + "run 100\n") * 4 + f"dump lag_frames 2\nshot \"{{out}}/boss_{i}.png\"\nrelease {k}\n"
             for i, k in enumerate("zcxnzcbv")
         )
         + (KEEP_ALIVE + "run 100\n") * 8
-        + "shot \"{out}/boss_end.png\"\ndump {lag_frames} 2\ndump {gstate} 1\n"
+        + "shot \"{out}/boss_end.png\"\ndump lag_frames 2\ndump gstate 1\n"
     ),
     "soak": (
-        "run 60\npoke {first_stage} {stage}\npress z\nrun 2\nrelease z\nrun 10\n"
+        "run 60\npoke first_stage {stage}\npress z\nrun 2\nrelease z\nrun 10\n"
         + "".join(
-            f"press {k}\n" + (KEEP_ALIVE + "run 100\n") * 8 + f"dump {{lag_frames}} 2\nshot \"{{out}}/soak_{i}.png\"\nrelease {k}\n"
+            f"press {k}\n" + (KEEP_ALIVE + "run 100\n") * 8 + f"dump lag_frames 2\nshot \"{{out}}/soak_{i}.png\"\nrelease {k}\n"
             for i, k in enumerate("zxcvbnzc")
         )
     ),
 }
-
-
-def symbols():
-    out = subprocess.run([str(NM), str(ELF)], capture_output=True, text=True, check=True).stdout
-    syms = {}
-    for line in out.splitlines():
-        parts = line.split()
-        if len(parts) == 3:
-            syms[parts[2]] = int(parts[0], 16)
-    return syms
 
 
 def main():
@@ -78,19 +66,9 @@ def main():
     text = BUILTIN.get(args.script)
     if text is None:
         text = Path(args.script).read_text()
-    syms = symbols()
-
-    def sub(m):
-        name, plus = m.group(1), m.group(2)
-        if name == "out":
-            return args.out
-        if name == "stage":
-            return str(args.stage - 1)
-        if name not in syms:
-            sys.exit(f"unknown symbol {name}")
-        return hex(syms[name] + (int(plus) if plus else 0))
-
-    text = re.sub(r"\{(\w+)(?:\+(\d+))?\}", sub, text)
+    if not ROM.exists() or not EMU.exists():
+        sys.exit(f"{ROM} or its emulator is missing: build the llvm-mos/Release preset first")
+    text = text.replace("{out}", args.out).replace("{stage}", str(args.stage - 1))
     with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False) as f:
         f.write(text)
     cmd = [str(EMU), str(ROM), "--memseed", args.seed, "--mute", "--script", f.name]

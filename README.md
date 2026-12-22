@@ -202,7 +202,8 @@ the ROM:
 ```sh
 cmake --preset llvm-mos/Release
 cmake --build --preset llvm-mos/Release
-./tools/rp6502-emu build/llvm-mos/release/MegaGammaForce.rp6502
+cd build/llvm-mos/release/MegaGammaForce
+./rp6502-emu MegaGammaForce.rp6502
 ```
 
 ## How it's made
@@ -293,13 +294,14 @@ reserved for sound effects.
 
 ### Testing in the emulator
 
-`tools/playtest.py` runs emulator scripts against the build, filling in
-`{symbol}` addresses from the ELF. `boss` warps to the boss and fights it
+`tools/playtest.py` runs emulator scripts against the build, with the
+emulator the build puts beside the ROM. Scripts name the game's variables
+directly (`poke first_stage 2`). `boss` warps to the boss and fights it
 invulnerable; `soak` plays the stage holding fire. Both print
 `lag_frames`, the count of frames where the game logic overran, which
 stays at 0. `--stage N` picks the stage (scripts of your own can poke
 `first_stage` on the title screen), and `--phi2` slows the 6502 to
-measure headroom: every stage keeps up down to 7 MHz.
+measure headroom: at 7 MHz no stage drops more than a frame.
 
 ```sh
 python3 tools/playtest.py boss --stage 3 --out /tmp

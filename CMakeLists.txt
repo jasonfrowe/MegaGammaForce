@@ -8,7 +8,7 @@ find_package(Python3 REQUIRED COMPONENTS Interpreter)
 set(ART_PYTHON ${Python3_EXECUTABLE})
 
 add_executable(MegaGammaForce)
-rp6502_map(MegaGammaForce src/xram.h "XRAM_.*" "XRAM_IMG_.*|XRAM_SFX_DATA|XRAM_KEYBOARD|XRAM_GAMEPAD|XRAM_HUD|XRAM_BANK.*")
+rp6502_align(MegaGammaForce "(?!(?:XRAM_IMG_.*|XRAM_SFX_DATA|XRAM_KEYBOARD|XRAM_GAMEPAD|XRAM_HUD|XRAM_BANK.*)$)(?:XRAM_.*)")
 
 # Sprite and tile sheets: images/<name>.png -> <build>/<name>.bin
 function(mgf_sheet name w h)
