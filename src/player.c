@@ -108,7 +108,7 @@ static void missiles(void)
         uint8_t cy = (uint8_t)((tgt_y0[i] >> 1) + (tgt_y1[i] >> 1));
         uint8_t ax = absdiff8(cx, pl_bx), ay = absdiff8(cy, pl_by);
         uint16_t d = ax > ay ? (uint16_t)ax + (ay >> 1) : (uint16_t)ay + (ax >> 1);
-        if (d <= ring_r && !locked(tgt_ref[i])) {
+        if (d <= ring_r && !tgt_shut[i] && !locked(tgt_ref[i])) {
             lock_ref[lock_n] = tgt_ref[i];
             lock_timer[lock_n] = (uint8_t)(LOCK_DELAY - wp_level[WP_MISSILE]);
             lock_n++;

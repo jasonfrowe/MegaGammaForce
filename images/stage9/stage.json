@@ -31,7 +31,15 @@
    "bin": "images/stage9/sky_map.bin",
    "offset": 15670,
    "size": 3504
+  },
+  {
+   "png": "images/stage9/boss_node.png",
+   "w": 16,
+   "h": 16,
+   "frames": 3,
+   "offset": 19174,
+   "size": 384
   }
  ],
- "size": 19174
+ "size": 19558
 }

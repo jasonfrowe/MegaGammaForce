@@ -35,9 +35,10 @@ KEEP_ALIVE = "poke invuln 0xC8\npoke pl_lives 3\n"
 BUILTIN = {
     "boss": (
         "run 60\npoke difficulty 0\npoke first_stage {stage}\npress z\nrun 2\nrelease z\nrun 100\n"
-        # View near the top of the map, distance near the end, no waves left,
-        # the sky (if any) at its empty top.
-        "poke view_top 0x40 0x01\npoke bg_distance 0x00 0x0B\npoke next_wave 99\npoke sky_top 0 0\n"
+        # View near the top of the map, distance near the end, no waves or
+        # ground units left (they would hold back reinforcements), the sky
+        # (if any) at its empty top.
+        "poke view_top 0x40 0x01\npoke bg_distance 0x00 0x0B\npoke next_wave 99\npoke next_ground 99\npoke sky_top 0 0\n"
         "run 200\nshot \"{out}/boss_warning.png\"\nrun 260\n"
         + "".join(
             f"press {k}\n" + (KEEP_ALIVE + "run 100\n") * 4 + f"dump lag_frames 2\nshot \"{{out}}/boss_{i}.png\"\nrelease {k}\n"

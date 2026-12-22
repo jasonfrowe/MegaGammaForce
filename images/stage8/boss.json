@@ -18,16 +18,16 @@
    "png": "images/stage8/boss_eye.png",
    "w": 32,
    "h": 32,
-   "frames": 2,
+   "frames": 3,
    "offset": 3930,
-   "size": 1024
+   "size": 1536
   },
   {
    "png": "images/stage8/boss_pod.png",
    "w": 32,
    "h": 32,
    "frames": 2,
-   "offset": 4954,
+   "offset": 5466,
    "size": 1024
   },
   {
@@ -35,7 +35,7 @@
    "w": 32,
    "h": 32,
    "frames": 2,
-   "offset": 5978,
+   "offset": 6490,
    "size": 1024
   },
   {
@@ -43,7 +43,7 @@
    "w": 16,
    "h": 16,
    "frames": 8,
-   "offset": 7002,
+   "offset": 7514,
    "size": 1024
   },
   {
@@ -51,9 +51,9 @@
    "w": 16,
    "h": 16,
    "frames": 1,
-   "offset": 8026,
+   "offset": 8538,
    "size": 128
   }
  ],
- "size": 8154
+ "size": 8666
 }

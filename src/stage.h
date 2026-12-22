@@ -103,6 +103,8 @@ void stage_reset(void);
 /* Runs the script for this frame; scroll is the pixels scrolled. */
 void stage_update(uint8_t scroll);
 void stage_chain_popup(uint16_t bonus);
+/* Send in a wave now: a boss's reinforcements. Its fields must stay put. */
+void stage_escort(const wave_t *w);
 /* Big centered message in the playfield for a time; NULL clears it. */
 void stage_message(const char *line1, const char *line2, uint8_t frames);
 

@@ -18,16 +18,16 @@
    "png": "images/stage9/boss_core.png",
    "w": 32,
    "h": 32,
-   "frames": 2,
+   "frames": 3,
    "offset": 3802,
-   "size": 1024
+   "size": 1536
   },
   {
    "png": "images/stage9/boss_prism.png",
    "w": 32,
    "h": 32,
    "frames": 2,
-   "offset": 4826,
+   "offset": 5338,
    "size": 1024
   },
   {
@@ -35,7 +35,7 @@
    "w": 32,
    "h": 32,
    "frames": 8,
-   "offset": 5850,
+   "offset": 6362,
    "size": 4096
   },
   {
@@ -43,7 +43,7 @@
    "w": 32,
    "h": 32,
    "frames": 2,
-   "offset": 9946,
+   "offset": 10458,
    "size": 1024
   },
   {
@@ -51,7 +51,7 @@
    "w": 16,
    "h": 16,
    "frames": 8,
-   "offset": 10970,
+   "offset": 11482,
    "size": 1024
   },
   {
@@ -59,9 +59,9 @@
    "w": 16,
    "h": 16,
    "frames": 1,
-   "offset": 11994,
+   "offset": 12506,
    "size": 128
   }
  ],
- "size": 12122
+ "size": 12634
 }

@@ -7,6 +7,7 @@
 uint8_t tgt_n;
 uint8_t tgt_x0[TGT_N], tgt_x1[TGT_N], tgt_y0[TGT_N], tgt_y1[TGT_N];
 uint8_t tgt_ref[TGT_N];
+bool tgt_shut[TGT_N];
 
 void tgt_clear(void)
 {
@@ -36,6 +37,7 @@ void tgt_add(int16_t gx, int16_t gy, uint8_t hw, uint8_t hh, uint8_t ref)
     tgt_y0[i] = (uint8_t)y0;
     tgt_y1[i] = (uint8_t)y1;
     tgt_ref[i] = ref;
+    tgt_shut[i] = false;
 }
 
 int8_t tgt_hit(uint8_t bx, uint8_t by)
@@ -52,6 +54,8 @@ int8_t tgt_nearest(uint8_t bx, uint8_t by)
     int8_t best = -1;
     uint16_t best_d = 0xFFFF;
     for (uint8_t i = 0; i < tgt_n; i++) {
+        if (tgt_shut[i])
+            continue;
         uint8_t cx = (uint8_t)((tgt_x0[i] >> 1) + (tgt_x1[i] >> 1));
         uint8_t cy = (uint8_t)((tgt_y0[i] >> 1) + (tgt_y1[i] >> 1));
         uint16_t d = (uint16_t)absdiff8(cx, bx) + absdiff8(cy, by);

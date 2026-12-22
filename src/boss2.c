@@ -14,7 +14,9 @@
 /*
  * Stage 2: SPIRE WARDEN. A defence core with three pods orbiting it, a twin
  * cannon slung beneath and two shoulder turrets. The pods spin faster as
- * they fall, and the core opens up once two are gone.
+ * they fall. The core is shut until all three are gone. The turrets sit atop
+ * the core, which stops shots from below: they are for the sword, up close,
+ * or the Hyper Sword's beam, and for whoever wants the 100%.
  */
 
 enum
@@ -34,11 +36,11 @@ enum
 static const part_t parts[BP_N] = {
     [BP_CANNON] = {0, 42, 32, 32, 11, 10, 160, 20, IMG(BOSS_CANNON), 0, PK_SPRITE, NO_PARENT, 2000},
     [BP_CORE] = {0, 0, 64, 64, 18, 18, 500, 30, IMG(BOSS_CORE), 0, PK_SPRITE, NO_PARENT, 10000},
-    [BP_POD0] = {0, 0, 32, 32, 11, 11, 120, 12, IMG(BOSS_POD), 0, PK_SPRITE, NO_PARENT, 2000},
-    [BP_POD1] = {0, 0, 32, 32, 11, 11, 120, 12, IMG(BOSS_POD), 0, PK_SPRITE, NO_PARENT, 2000},
-    [BP_POD2] = {0, 0, 32, 32, 11, 11, 120, 12, IMG(BOSS_POD), 0, PK_SPRITE, NO_PARENT, 2000},
-    [BP_TUR_L] = {-26, -20, 16, 16, 7, 7, 50, 7, IMG(BOSS_TURRET), 0, PK_TURRET, NO_PARENT, 2000},
-    [BP_TUR_R] = {26, -20, 16, 16, 7, 7, 50, 7, IMG(BOSS_TURRET), 0, PK_TURRET, NO_PARENT, 2000},
+    [BP_POD0] = {0, 0, 32, 32, 11, 11, 120, 12, IMG(BOSS_POD), 0, PK_SPRITE, NO_PARENT, 2000, PART_LOOSE},
+    [BP_POD1] = {0, 0, 32, 32, 11, 11, 120, 12, IMG(BOSS_POD), 0, PK_SPRITE, NO_PARENT, 2000, PART_LOOSE},
+    [BP_POD2] = {0, 0, 32, 32, 11, 11, 120, 12, IMG(BOSS_POD), 0, PK_SPRITE, NO_PARENT, 2000, PART_LOOSE},
+    [BP_TUR_L] = {-11, -30, 16, 16, 7, 7, 100, 7, IMG(BOSS_TURRET), 0, PK_TURRET, NO_PARENT, 2000},
+    [BP_TUR_R] = {11, -30, 16, 16, 7, 7, 100, 7, IMG(BOSS_TURRET), 0, PK_TURRET, NO_PARENT, 2000},
 };
 
 static uint8_t orbit, spin, sweep_t;
@@ -79,7 +81,7 @@ static void attack(void)
             bullet_fan(x, y, angle_to((pl_x >> 4) - x, (pl_y >> 4) - y), 30, BK_PINK, 3, 12);
         }
     }
-    /* Shoulder turrets: aimed blue shots. */
+    /* The turrets atop it: aimed blue shots. */
     for (uint8_t i = BP_TUR_L; i <= BP_TUR_R; i++) {
         if (part_dead[i])
             continue;
@@ -146,6 +148,8 @@ static void frame(uint8_t i, mode5_csprite_t *s)
 {
     if (i >= BP_POD0 && i <= BP_POD2)
         s->xram_sprite_ptr = IMG(BOSS_POD) + (((boss_t >> 3) + i) & 1) * B2_BOSS_POD_FRAME_BYTES;
+    else if (i == BP_CORE) /* its eye closed */
+        s->xram_sprite_ptr = IMG(BOSS_CORE) + part_shut[i] * B2_BOSS_CORE_FRAME_BYTES;
     else if (i == BP_CANNON)
         s->xram_sprite_ptr = IMG(BOSS_CANNON) +
                              ((!part_dead[i] && boss_t % 200 > 170 && (boss_t & 4)) ? B2_BOSS_CANNON_FRAME_BYTES : 0);
@@ -157,7 +161,10 @@ const boss_def_t boss2 = {
     .parts = parts,
     .n = BP_N,
     .core = BP_CORE,
-    .time_limit = 5400,
+    .time_limit = BOSS_TIME,
+    .solid = SOLID_ART,
+    .guard_first = BP_POD0,
+    .guard_n = 3,
     .start = start,
     .enter = enter,
     .fight = fight,

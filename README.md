@@ -163,47 +163,59 @@ off raises the DESTROY percentage; destroying the core ends the fight.
 Strip everything else first for **100% destruction** and a perfect bonus.
 Every hit on a boss scores 20 points a point of damage. Destroying one
 plays the victory music over the results.
-Absorb big pink bullets with the sword to charge the Hyper Sword. Take
-too long and the boss escapes.
+Absorb pink bullets with the sword to charge the Hyper Sword.
 
-- **GAMMA CORE** (90 seconds): the core, two wings with two turrets each,
-  and a belly cannon that lobs big pink orbs.
-- **SPIRE WARDEN** (90 seconds): three pods orbit the core, faster as they
-  fall; a twin cannon sweeps needles across the screen, and the core opens
-  up once two pods are gone.
-- **LEVIATHAN** (two minutes): a battleship longer than the screen, sailing
+- **Shut cores**: some cores stay shut until the parts that guard them
+  fall. The panel says SHUT; shots stop on it, and nothing homes on it.
+- **Contact**: flying into an airborne boss destroys the ship. LEVIATHAN
+  and the GLACIER CRAWLER are below you and can be flown over.
+- **Reinforcements**: with its core under half, a boss calls in up to four
+  waves of fighters.
+- After four minutes, the boss escapes.
+
+- **GAMMA CORE**: the core, two wings with two turrets each,
+  and a belly cannon that lobs big pink orbs. The part nearest you flashes,
+  then fires a quick burst, and every so often the whole ship swoops at you.
+- **SPIRE WARDEN**: three pods orbit the core, faster as they
+  fall, and its core is shut until all three are gone. A twin cannon sweeps
+  needles across the screen. Two turrets sit behind the core, out of reach
+  of most guns: use the sword, up close.
+- **LEVIATHAN**: a battleship longer than the screen, sailing
   bow first. Six deck turrets, two main guns, a bridge, and two missile
   bays that open to launch fighters. Its core, the reactor, is at the
   stern, so it has to sail past before you can finish it. Destroyed parts
   leave craters in the deck.
-- **DUNE WYRM** (90 seconds): a sandworm whose head winds a figure of
-  eight with nine armoured segments and a tail trailing its path. Every
-  segment can be shot off; the head is the core.
-- **GLACIER CRAWLER** (100 seconds): a tracked fortress grinding up the
+- **DUNE WYRM**: a sandworm whose head winds a figure of
+  eight, down to the bottom of the screen, with nine armoured segments and
+  a tail trailing its path. Every segment can be shot off, but after three,
+  six and nine parts it gives chase. The head is the core.
+- **GLACIER CRAWLER**: a tracked fortress grinding up the
   ice at you. Twin guns, four turrets, two hatches that launch fighters,
   and an ice drill at the front that sprays pink. The cryo reactor at the
   rear is the core, and wakes up once the drill is gone.
-- **HALO STATION** (100 seconds): an orbital ring station. Six turrets on
+- **HALO STATION**: an orbital ring station. Six turrets on
   the ring, four gun satellites orbiting outside it (faster as they fall),
-  and the core in the hub, which turns to spirals when it's hurt.
-- **MASS DRIVER** (100 seconds): a hovering gun platform built round a
+  and the core in the hub, shut until all four are down. It calls in a
+  gunship.
+- **MASS DRIVER**: a hovering gun platform built round a
   rail cannon. Every few seconds its muzzle glows and fires a burst of fast
   slugs straight down, so get out from under it. Capacitor pods spray pink,
-  turrets and hatches cover the rest. The breech is the core, and spirals
-  once the muzzle is gone.
+  turrets and hatches cover the rest. The breech is the core, and sprays
+  at you once the muzzle is gone.
 - **The boss rush** (stage 9): the SPIRE WARDEN, the DUNE WYRM and the
   HALO STATION return, one after another, each with its own music. Each
   one's destruction bonus is paid as it goes down.
-- **GAMMA PRIME** (two minutes): the Gamma Core's true form, a sunburst
-  fortress of gold plate. Four prisms orbit it, ring cannons either side
-  throw pink, turrets aim, and a beam emitter below glows before three
-  fans of needles. The core spirals once the emitter is gone, and burns
-  when hurt.
-- **HIVE MOTHERSHIP** (100 seconds): an alien ship grown, not built, its
+- **GAMMA PRIME**: the Gamma Core's true form, a sunburst fortress of gold
+  plate that dives at you. Its core is sealed, and only the Hyper Sword can
+  break the two nodes at its top. The first opens the core; at half its
+  health it seals again and its three prisms grow back, until the second
+  node goes. Ring cannons, prisms and a beam emitter throw plenty of pink
+  to charge the sword.
+- **HIVE MOTHERSHIP**: an alien ship grown, not built, its
   honeycomb carapace pulsing with veins. Two spore pods launch saucers,
   two mandibles spray pink, four turrets cover the rest. The great eye is
-  the core: it glares before each ring of blue orbs, spits needles from
-  the maw once a mandible is gone, and spirals when hurt.
+  the core, shut until a mandible falls. Then it glares before each ring
+  of blue orbs, and needles come from the maw.
 
 ## Building
 
@@ -255,7 +267,7 @@ XRAM holds what every stage shares (the ship, weapons, enemies, effects,
 sound effects, HUD) and, after it, about 34 KB for the current stage, in
 two parts. `ROM:stage<N>.bin` holds the stage's script (its air waves and
 ground units), ground and sky tiles and maps, its palettes and any art
-only it uses (stage 4's trains); it loads into `XRAM_BANK`.
+only it uses (stage 4's trains, GAMMA PRIME's nodes); it loads into `XRAM_BANK`.
 `ROM:boss<N>.bin` holds the boss's art and palettes and loads into
 `XRAM_BOSS`, so a boss can be swapped in mid-stage. The HUD blacks out the
 playfield while they load. The title uses stage 1's files, which also
@@ -266,7 +278,7 @@ Bosses 1-3 are code (`boss1.c`-`boss3.c`). Later ones are data: a
 snake's body) and a table of `pattern_t` attacks (aimed fans, downward
 fans, rings, spirals, launched enemies, each from a part, on a period,
 always or once the core is angry or another part is gone), run by
-`boss.c`. That costs a few hundred bytes a boss instead of a few KB,
+`boss.c`. DUNE WYRM and GAMMA PRIME add a `fight()` of their own to that. That costs a few hundred bytes a boss instead of a few KB,
 which matters: the program and its data live in the 6502's 64 KB too.
 
 Only one boss's code and tables are in RAM at a time. Each `boss<N>.c` is
@@ -279,7 +291,9 @@ about 6 KB. Code outside a `boss<N>.c` may reach into one only through its
 
 The boss engine spreads its work out: it fires one volley a frame, so
 patterns that come due together go off on successive frames, and each
-turret turns toward the ship every fourth frame.
+turret turns toward the ship every fourth frame. Whether the ship touches
+an airborne boss is read from the art itself in XRAM, two pixels a frame
+for the hull and for each part near enough.
 
 Every sprite list is mirrored in RAM and copied to XRAM once a frame,
 right after VSYNC. Bullets and shots keep 8.8 fixed point positions in a

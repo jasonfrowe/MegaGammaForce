@@ -20,12 +20,27 @@ typedef struct boss_def boss_def_t;
 #define BOSS_PARTS_MAX SPR_BOSS_N
 #define NO_PARENT 0xFF
 #define NO_SOCKET 0xFF
+/* Four minutes before a boss escapes: that is there to stop a player from
+ * camping for points, not to be a challenge. */
+#define BOSS_TIME 14400
 
 enum
 {
     PK_SPRITE, /* a sprite, drawn with PAL_BOSS_WRECK once destroyed */
     PK_TURRET, /* a sprite with 8 aim frames, hidden once destroyed */
     PK_HIDDEN, /* no sprite of its own: drawn in the boss's tile layer */
+};
+
+/* part_t.flags */
+#define PART_HYPER 1 /* only the Hyper Sword hurts it (GAMMA PRIME's nodes) */
+#define PART_LOOSE 2 /* it circles the boss, joined to nothing: once destroyed it can be flown over */
+
+/* boss_def_t.solid: what of the boss destroys a ship that flies into it. */
+enum
+{
+    SOLID_NO,    /* nothing: it is on the ground (or the sea), the ship above it */
+    SOLID_PARTS, /* the hit boxes of the parts still standing */
+    SOLID_ART,   /* it flies: all that is drawn of it, wrecked or not, but for wrecked PART_LOOSE parts */
 };
 
 typedef struct
@@ -40,6 +55,7 @@ typedef struct
     uint8_t kind;
     uint8_t parent;  /* destroyed along with this part, or NO_PARENT */
     uint16_t score;
+    uint8_t flags;   /* PART_ */
 } part_t;
 
 /*
@@ -53,6 +69,8 @@ enum
     PT_RING,   /* count evenly around, turning step each time */
     PT_SPIRAL, /* count arms, turning step each time: fire it often */
     PT_SPAWN,  /* launch an enemy: type arg, color step */
+    PT_MIXED,  /* PT_RING, pink and blue by turns: an even count */
+    PT_SPRAY,  /* boss_spray(): count 2, for bullet_cap; fire it every 8 frames */
 };
 
 enum
@@ -61,6 +79,8 @@ enum
     WHEN_ANGRY,  /* the core is below half its hit points */
     WHEN_DEAD,   /* part arg (or, for PT_SPAWN, the core angry) is destroyed */
     WHEN_LATE,   /* angry, or a minute in */
+    WHEN_OPEN,   /* the core is open (part_shut) */
+    WHEN_WILD,   /* open and angry */
 };
 
 typedef struct
@@ -134,6 +154,18 @@ struct boss_def
     const motion_t *motion;
     const pattern_t *patterns;
     uint8_t n_patterns;
+    /* A volley that would put more bullets than this in the air is skipped
+     * (0: no limit but the bullet slots). */
+    uint8_t bullet_cap;
+    /* SOLID_: flying into it destroys the ship. */
+    uint8_t solid;
+    /* The core is shut (it stops shots and takes no harm) while any of the
+     * parts guard_first to guard_first + guard_n - 1 stands. guard_n 0 for a
+     * core that is always open. guard_open of them down is enough, if it
+     * isn't 0. */
+    uint8_t guard_first, guard_n, guard_open;
+    /* Its second wave of reinforcements is a gunship (boss.c's escorts). */
+    bool gunship;
     /* Optional: the boss's body is a tile map. */
     const hull_t *hull;
 };
@@ -149,11 +181,31 @@ extern bool part_dead[BOSS_PARTS_MAX];
 extern uint8_t part_aim[BOSS_PARTS_MAX]; /* turret frame, 0 = down, clockwise */
 extern uint8_t boss_destruction;  /* percent of the boss destroyed */
 extern bool boss_escaped;
+/* It stops shots and takes no harm, and nothing homes on it. boss.c keeps the
+ * core's, for a boss with guards (guard_n); others may set them. */
+extern bool part_shut[BOSS_PARTS_MAX];
+/* For test scripts: is the ship in a solid boss, hurt by it or not; waves of
+ * reinforcements sent; and def's time_limit, to shorten. */
+extern volatile bool boss_touch;
+extern volatile uint8_t boss_escorts;
+extern volatile uint16_t boss_limit;
 
 void boss_reset(void);
 void boss_start(const boss_def_t *def);
 void boss_update(void);
 void boss_damage(uint8_t part, uint8_t dmg);
+/* A destroyed part grows back, whole. */
+void boss_regrow(uint8_t part);
+/* The scripted fight: motion, turrets and patterns, for a fight() that adds
+ * to it. */
+void boss_script_fight(void);
+/* Its patterns alone, for a fight() that moves the boss its own way. */
+void boss_script_attack(void);
+/* A pink shot and a blue one at the player, their arms swinging across each
+ * other through 30 degrees: the big ships' cores. */
+void boss_spray(int16_t x, int16_t y, uint8_t speed);
+/* Flash a part, as a hit does: a warning. */
+void boss_flash(uint8_t part);
 bool boss_done(void);
 bool boss_fighting(void);
 void boss_hud(bool force);

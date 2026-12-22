@@ -15,6 +15,7 @@
 extern uint8_t tgt_n;
 extern uint8_t tgt_x0[TGT_N], tgt_x1[TGT_N], tgt_y0[TGT_N], tgt_y1[TGT_N];
 extern uint8_t tgt_ref[TGT_N];
+extern bool tgt_shut[TGT_N]; /* stops shots, but nothing homes on it or locks on */
 
 void tgt_clear(void);
 /* Box centered at (gx, gy) game pixels with half sizes hw, hh. Skipped if off screen. */

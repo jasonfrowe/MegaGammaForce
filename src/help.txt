@@ -17,7 +17,9 @@ The sword absorbs pink bullets and charges the Hyper Sword.
 Destroy three enemies of one color in a row to build the chain;
 keep hitting that color to keep it paying, or switch after a full set.
 Extra lives at 50,000 and 100,000 points, then every 100,000.
-Shoot each boss apart before its core for 100% destruction.
+Shoot each boss apart before its core for 100% destruction. A core
+marked SHUT opens once the parts that guard it are gone. Don't fly into
+a boss in the air. Only the Hyper Sword breaks GAMMA PRIME's nodes.
 Left and right on the title screen choose the starting stage, or the
 BOSS RUSH past stage 9: all nine bosses, one after another, with its
 own high score. Up and down choose the difficulty: NORMAL has half of

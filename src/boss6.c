@@ -12,7 +12,7 @@
  * Stage 6: HALO STATION. An orbital ring station, its hull plane 1's tile
  * layer, running lights chasing round the ring. Six turrets on the ring,
  * four gun satellites orbiting outside it, faster as they fall, and the
- * core in the hub. Scripted: motion, orbit and patterns.
+ * core in the hub, shut until all four are down. Scripted: motion, orbit and patterns.
  */
 
 enum
@@ -34,7 +34,7 @@ enum
 #define IMG(name) (XRAM_BOSS + B6_##name)
 #define AT(name) S6_##name##_OX, S6_##name##_OY
 #define TUR(n) {AT(TUR##n), 16, 16, 7, 7, 70, 5, IMG(BOSS_TURRET), 0, PK_TURRET, NO_PARENT, 1000}
-#define SAT {0, 0, 32, 32, 10, 10, 110, 10, IMG(BOSS_SAT), 0, PK_SPRITE, NO_PARENT, 2500}
+#define SAT {0, 0, 32, 32, 10, 10, 110, 10, IMG(BOSS_SAT), 0, PK_SPRITE, NO_PARENT, 2500, PART_LOOSE}
 
 static const part_t parts[BP_N] = {
     TUR(0), TUR(1), TUR(2), TUR(3), TUR(4), TUR(5),
@@ -85,8 +85,8 @@ static const pattern_t patterns[] = {
     {BP_SAT2, PT_AIM, BK_PINK, 26, 120, 60, 3, 14, WHEN_ALWAYS, 0},
     {BP_SAT3, PT_AIM, BK_PINK, 26, 120, 90, 3, 14, WHEN_ALWAYS, 0},
     {BP_CORE, PT_RING, BK_BLUE_BIG, 18, 150, 75, 10, 13, WHEN_ALWAYS, 0},
-    {BP_CORE, PT_SPIRAL, BK_PINK, 22, 6, 0, 4, 7, WHEN_ANGRY, 0},
-    {BP_CORE, PT_RING, BK_PINK, 22, 60, 30, 16, 6, WHEN_LATE, 0},
+    {BP_CORE, PT_SPRAY, 0, 22, 8, 0, 2, 0, WHEN_ANGRY, 0},
+    {BP_CORE, PT_RING, BK_PINK, 22, 60, 30, 12, 6, WHEN_LATE, 0},
 };
 
 static void frame(uint8_t i, mode5_csprite_t *s)
@@ -95,7 +95,7 @@ static void frame(uint8_t i, mode5_csprite_t *s)
         return;
     if (i >= BP_SAT0 && i <= BP_SAT3)
         s->xram_sprite_ptr = IMG(BOSS_SAT) + (((boss_t >> 3) + i) & 1) * B6_BOSS_SAT_FRAME_BYTES;
-    else if (i == BP_CORE)
+    else if (i == BP_CORE && !part_shut[i]) /* it pulses once open */
         s->xram_sprite_ptr = IMG(BOSS_CORE) + ((boss_t >> 3) & 1) * B6_BOSS_CORE_FRAME_BYTES;
 }
 
@@ -105,7 +105,12 @@ const boss_def_t boss6 = {
     .parts = parts,
     .n = BP_N,
     .core = BP_CORE,
-    .time_limit = 6000,
+    .time_limit = BOSS_TIME,
+    .solid = SOLID_ART,
+    .bullet_cap = 36,
+    .guard_first = BP_SAT0,
+    .guard_n = 4,
+    .gunship = true,
     .frame = frame,
     .motion = &motion,
     .patterns = patterns,

@@ -13,7 +13,9 @@
 
 /*
  * Stage 1: GAMMA CORE. A fortress-ship of eight parts: the core, two
- * wings carrying two turrets each, and a belly cannon.
+ * wings carrying two turrets each, and a belly cannon. Every third spell of
+ * 256 frames it swoops down on the ship and back up, and kills on contact: go
+ * round it, or through the gaps beside the core.
  */
 
 enum
@@ -42,11 +44,18 @@ static const part_t parts[BP_N] = {
     [BP_TUR3] = {47, 6, 16, 16, 7, 7, 60, 7, IMG(BOSS_TURRET), 0, PK_TURRET, BP_WING_R, 2000},
 };
 
-static uint8_t spin;
+static uint8_t spin, spell, dive;
+static uint8_t burst, burst_part; /* concentrated fire: steps left, one every 4 frames; and who fires */
+static int16_t dive_x; /* pixels: where the ship was as the swoop began */
+
+/* Half the swoop in pixels: the cannon, or its wreck, reaches the ship's row
+ * at the bottom. */
+#define DIVE 53
+#define DIVE_X0 58 /* the nearest its middle goes to a side */
 
 static void start(void)
 {
-    spin = 0;
+    spin = spell = dive = burst = 0;
 }
 
 static bool enter(void)
@@ -55,12 +64,54 @@ static bool enter(void)
     return boss_y >= Q4(66);
 }
 
+/*
+ * Concentrated fire: twice a spell the part nearest the ship across flashes
+ * for half a second, then fires six fast aimed shots, pink and blue in turn.
+ * Not in a spell with a swoop: that is point-blank.
+ */
+#define BURST_FLASHES 8
+#define BURST_SHOTS 6
+
+static void concentrate(uint16_t t)
+{
+    if ((t & 127) == 96 && !dive) {
+        uint8_t best = 255;
+        for (uint8_t i = 0; i < BP_N; i++) {
+            int16_t d = (int16_t)(part_px[i] - (pl_x >> 4));
+            if (d < 0)
+                d = (int16_t)-d;
+            if (!part_dead[i] && d < best) {
+                best = (uint8_t)d;
+                burst_part = i;
+                burst = BURST_FLASHES + BURST_SHOTS;
+            }
+        }
+    }
+    if (!burst || (t & 3))
+        return;
+    uint8_t i = burst_part;
+    if (part_dead[i]) {
+        burst = 0;
+        return;
+    }
+    if (burst-- > BURST_SHOTS) {
+        boss_flash(i);
+        return;
+    }
+    /* From the end of a wing or the cannon, the middle of the rest. */
+    int16_t x = part_px[i], y = (int16_t)(part_py[i] + (i == BP_WING_L || i == BP_WING_R ? 28 : i == BP_CANNON ? 14 : 0));
+    bullet_fire(x, y, angle_to((pl_x >> 4) - x, (pl_y >> 4) - y), 38, (burst & 1) ? BK_PINK : BK_BLUE);
+    if (burst == BURST_SHOTS - 1)
+        sfx_enemy(SFX_ENEMY_FIRE, SFX_PRI_EVENT);
+}
+
 static void attack(void)
 {
     if (pl_state != PL_ALIVE)
         return;
     uint16_t t = boss_t;
     int16_t px = pl_x >> 4, py = pl_y >> 4;
+    concentrate(boss_fight_t);
 
     /* Turrets: aimed blue shots, staggered. */
     for (uint8_t i = BP_TUR0; i <= BP_TUR3; i++) {
@@ -107,6 +158,26 @@ static void fight(void)
     uint16_t t = boss_fight_t;
     boss_x = Q4(PF_W / 2) + (int16_t)(((int16_t)SIN8((uint8_t)(t >> 1)) * 20) >> 3);
     boss_y = Q4(66) + (int16_t)(((int16_t)SIN8((uint8_t)(t >> 2)) * 6) >> 3);
+    /* Settled for the whole spell as it begins. */
+    if ((uint8_t)t == 0) {
+        if (++spell > 3)
+            spell = 1;
+        dive = spell < 3 ? 0 : DIVE;
+        if (dive) {
+            sfx_enemy(SFX_WARNING, SFX_PRI_EVENT);
+            dive_x = pl_x >> 4;
+            if (dive_x < DIVE_X0)
+                dive_x = DIVE_X0;
+            if (dive_x > PF_W - DIVE_X0)
+                dive_x = PF_W - DIVE_X0;
+        }
+    }
+    if (dive) {
+        /* Over to the ship's column as it comes down, and back as it goes up. */
+        int16_t k = (int16_t)(127 - COS8((uint8_t)t));
+        boss_x += (int16_t)(((dive_x - (boss_x >> 4)) * k) >> 4);
+        boss_y += (int16_t)((k * dive) >> 3);
+    }
     attack();
 }
 
@@ -123,7 +194,8 @@ const boss_def_t boss1 = {
     .parts = parts,
     .n = BP_N,
     .core = BP_CORE,
-    .time_limit = 5400, /* 90 seconds */
+    .time_limit = BOSS_TIME,
+    .solid = SOLID_ART,
     .start = start,
     .enter = enter,
     .fight = fight,

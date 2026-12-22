@@ -233,7 +233,8 @@ static const stage_def_t stage_defs[] = {
 _Static_assert(N(stage_defs) == STAGE_COUNT, "a stage in the art has no stage_defs entry, or the other way");
 
 #define GROUPS 4
-static uint8_t g_wave[GROUPS], g_left[GROUPS], g_timer[GROUPS], g_x[GROUPS];
+static const wave_t *g_wave[GROUPS];
+static uint8_t g_left[GROUPS], g_timer[GROUPS], g_x[GROUPS];
 
 uint8_t stage_phase;
 uint8_t stage_num;
@@ -406,14 +407,14 @@ void stage_reset(void)
     music_play(stage->music);
 }
 
-static void start_group(uint8_t w)
+void stage_escort(const wave_t *w)
 {
     for (uint8_t i = 0; i < GROUPS; i++) {
         if (g_left[i] == 0) {
             g_wave[i] = w;
-            g_left[i] = waves[w].count;
+            g_left[i] = w->count;
             g_timer[i] = 0;
-            g_x[i] = waves[w].x;
+            g_x[i] = w->x;
             return;
         }
     }
@@ -428,7 +429,7 @@ static void run_groups(void)
             g_timer[i]--;
             continue;
         }
-        const wave_t *w = &waves[g_wave[i]];
+        const wave_t *w = g_wave[i];
         int16_t y = w->type == ET_GUNSHIP ? -20 : -12;
         enemy_spawn(w->type, w->color, g_x[i], y, w->param);
         g_x[i] = (uint8_t)(g_x[i] + w->dx);
@@ -458,6 +459,8 @@ static void begin_boss(void)
     }
     stage_phase = SP_BOSS;
     phase_timer = 0;
+    for (uint8_t i = 0; i < GROUPS; i++)
+        g_left[i] = 0; /* none of the last boss's reinforcements */
     boss_start(stage_defs[n].boss);
     music_play(stage_defs[n].boss_music);
     if (n != stage_num)
@@ -511,7 +514,7 @@ void stage_update(uint8_t scroll)
         break;
     case SP_WAVES:
         while (next_wave < n_waves && bg_distance >= waves[next_wave].at)
-            start_group(next_wave++);
+            stage_escort(&waves[next_wave++]);
         run_groups();
         if (bg_looping && next_wave >= n_waves)
             warn(stage->warning);
@@ -531,6 +534,8 @@ void stage_update(uint8_t scroll)
         }
         break;
     case SP_BOSS:
+        if (boss_fighting())
+            run_groups(); /* the boss's reinforcements */
         if (boss_done()) {
             if (rush_i < rush_n()) {
                 rush_done();

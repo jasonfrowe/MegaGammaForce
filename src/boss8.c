@@ -87,17 +87,17 @@ static const pattern_t patterns[] = {
     {BP_EYE, PT_RING, BK_BLUE_BIG, 18, RING_PERIOD, GLARE, 12, 10, WHEN_ALWAYS, 0},
     /* A mandible gone, it spits needles from the maw. */
     {BP_EYE, PT_DOWN, BK_NEEDLE, 44, 50, 25, 5, 10, WHEN_DEAD, BP_CLAW_L},
-    {BP_EYE, PT_SPIRAL, BK_PINK, 22, 7, 0, 3, 9, WHEN_ANGRY, 0},
-    {BP_EYE, PT_RING, BK_PINK, 22, 64, 32, 16, 6, WHEN_LATE, 0},
+    {BP_EYE, PT_SPRAY, 0, 22, 8, 0, 2, 0, WHEN_ANGRY, 0},
+    {BP_EYE, PT_RING, BK_PINK, 22, 64, 32, 12, 6, WHEN_LATE, 0},
 };
 
 static void frame(uint8_t i, mode5_csprite_t *s)
 {
     if (part_dead[i])
         return;
-    /* The eye glares as the next ring comes. */
+    /* The eye is shut until a mandible falls; open, it glares as the next ring comes. */
     if (i == BP_EYE)
-        s->xram_sprite_ptr = IMG(BOSS_EYE) + (boss_fighting() && boss_due(RING) <= GLARE) * B8_BOSS_EYE_FRAME_BYTES;
+        s->xram_sprite_ptr = IMG(BOSS_EYE) + (part_shut[i] ? 2 : boss_fighting() && boss_due(RING) <= GLARE) * B8_BOSS_EYE_FRAME_BYTES;
     else if (i == BP_POD_L || i == BP_POD_R)
         s->xram_sprite_ptr = IMG(BOSS_POD) + (((boss_t >> 4) + i) & 1) * B8_BOSS_POD_FRAME_BYTES;
     else if (i == BP_CLAW_L || i == BP_CLAW_R)
@@ -110,7 +110,12 @@ const boss_def_t boss8 = {
     .parts = parts,
     .n = BP_N,
     .core = BP_EYE,
-    .time_limit = 6000,
+    .time_limit = BOSS_TIME,
+    .solid = SOLID_ART,
+    .bullet_cap = 36,
+    .guard_first = BP_CLAW_L,
+    .guard_n = 2,
+    .guard_open = 1,
     .frame = frame,
     .motion = &motion,
     .patterns = patterns,
