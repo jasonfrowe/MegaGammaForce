@@ -5,7 +5,8 @@ Scripts name the program's variables directly (poke first_stage 2): the
 emulator reads their addresses from the .sym file beside the ROM. This
 fills in {out}, the folder for screenshots, and {stage}, from 0.
 
-Built-in scripts (pass the name instead of a file):
+Built-in scripts (pass the name instead of a file; they play on EXPERT, which
+has the most bullets):
   boss     warp to the end of the stage, fight the boss invulnerable,
            print dropped frames and save screenshots
   soak     play the whole stage holding fire, invulnerable, printing
@@ -33,7 +34,7 @@ KEEP_ALIVE = "poke invuln 0xC8\npoke pl_lives 3\n"
 
 BUILTIN = {
     "boss": (
-        "run 60\npoke first_stage {stage}\npress z\nrun 2\nrelease z\nrun 100\n"
+        "run 60\npoke difficulty 0\npoke first_stage {stage}\npress z\nrun 2\nrelease z\nrun 100\n"
         # View near the top of the map, distance near the end, no waves left,
         # the sky (if any) at its empty top.
         "poke view_top 0x40 0x01\npoke bg_distance 0x00 0x0B\npoke next_wave 99\npoke sky_top 0 0\n"
@@ -46,7 +47,7 @@ BUILTIN = {
         + "shot \"{out}/boss_end.png\"\ndump lag_frames 2\ndump gstate 1\n"
     ),
     "soak": (
-        "run 60\npoke first_stage {stage}\npress z\nrun 2\nrelease z\nrun 10\n"
+        "run 60\npoke difficulty 0\npoke first_stage {stage}\npress z\nrun 2\nrelease z\nrun 10\n"
         + "".join(
             f"press {k}\n" + (KEEP_ALIVE + "run 100\n") * 8 + f"dump lag_frames 2\nshot \"{{out}}/soak_{i}.png\"\nrelease {k}\n"
             for i, k in enumerate("zxcvbnzc")

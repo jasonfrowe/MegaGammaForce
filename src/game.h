@@ -38,6 +38,21 @@ enum
     COL_GRAY,
 };
 
+/*
+ * Difficulty, chosen on the title. EXPERT fires everything. NORMAL has about
+ * half the enemy bullets (bullets.c). TEDDY BEAR has NORMAL's, five ships
+ * instead of three, and armour: each ship takes a hit before it is lost, and
+ * is blue while it can (player.c).
+ */
+enum
+{
+    DIFF_EXPERT,
+    DIFF_NORMAL,
+    DIFF_TEDDY,
+    DIFF_COUNT,
+};
+extern volatile uint8_t difficulty; /* poked by test scripts */
+
 extern uint8_t frame_count; /* increments every game frame */
 /* Set by a frame that loaded from the ROM behind the curtain, so its
  * overrun is not counted in lag_frames. */

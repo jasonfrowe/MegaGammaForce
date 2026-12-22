@@ -24,11 +24,13 @@ enum
 
 /*
  * Weapon levels, after Radiant Silvergun: each gun and the sword gains
- * experience from what it destroys, and every level fires faster (twice
- * as fast at the top). The Vulcan, the strongest, learns at half the rate,
- * so the weaker weapons are worth using to level them.
+ * experience from what it destroys, and every level fires faster. The
+ * Vulcan, the strongest, learns at half the rate, so the weaker weapons are
+ * worth using to level them. Three levels are enough: the stages throw about
+ * the same hit points a second from first to last, and the LV4 and LV5 there
+ * once were cleared them unaimed.
  */
-#define WP_LEVELS 5 /* shown LV1 to LV5 */
+#define WP_LEVELS 3 /* shown LV1 to LV3 */
 extern uint8_t wp_level[10]; /* 0 to WP_LEVELS - 1, by weapon */
 /* The weapon dealing the damage being applied right now: set before
  * tgt_damage(), so a kill can be credited to it. */
@@ -54,6 +56,8 @@ extern uint8_t hyper_timer;
 
 void player_reset(void);
 void player_respawn(void);
+/* The ship in its armour's blue, or as it is. */
+void player_paint(bool blue);
 void player_update(bool controls);
 void player_hit(void);
 bool player_vulnerable(void);

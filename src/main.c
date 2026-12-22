@@ -20,6 +20,7 @@
 #include "gen/stage1.h"
 
 uint8_t frame_count;
+volatile uint8_t difficulty = DIFF_NORMAL;
 bool frame_loaded;
 
 /* Frames the game logic overran, for profiling from the emulator. */
@@ -101,7 +102,8 @@ static void draw_labels(void)
     player_hud(true);
 }
 
-/* The title's stage select: left and right choose where a game starts. */
+/* The title's choices: left and right where a game starts, up and down how
+ * hard it is. */
 static void title_stage(void)
 {
     char t[] = "<  STAGE 1  >";
@@ -110,6 +112,9 @@ static void title_stage(void)
     hud_center(16, first_stage < STAGE_COUNT ? t : "<  BOSS RUSH  >", HC_CYAN);
     hud_clear_row(17);
     hud_center(17, stage_title(first_stage), HC_WHITE);
+    static const char *const mode[DIFF_COUNT] = {"\x18 EXPERT \x19", "\x18 NORMAL \x19", "\x18 TEDDY BEAR \x19"};
+    hud_clear_row(21);
+    hud_center(21, mode[difficulty], HC_ORANGE);
     /* Each mode shows its own high score. */
     hiscore_select(first_stage >= STAGE_COUNT);
     hud_text(0, 5, first_stage >= STAGE_COUNT ? "RUSH HI" : "HISCORE", HC_CYAN, HC_PANEL);
@@ -122,6 +127,7 @@ static void enter_title(void)
     gtimer = 0;
     stage_boss_rush = false;
     reset_world();
+    player_paint(false);
     stage_load(0); /* the title flies over stage 1, and its bank has the logo */
     bg_reset();
     bg_set_speed(96);
@@ -136,10 +142,10 @@ static void enter_title(void)
     hud_center(13, "THE GAMMA CORE RISES.", HC_GRAY);
     hud_center(14, "ONE SHIP. NO RETREAT.", HC_GRAY);
     title_stage();
-    hud_center(22, "Z VULCAN  X HOMING", HC_GRAY);
-    hud_center(23, "C SPREAD  SPACE SWORD", HC_GRAY);
-    hud_center(24, "Z+X+C HYPER SWORD", HC_GRAY);
-    hud_center(25, "COMBINE Z X C FOR MORE", HC_GRAY);
+    hud_center(23, "Z VULCAN  X HOMING", HC_GRAY);
+    hud_center(24, "C SPREAD  SPACE SWORD", HC_GRAY);
+    hud_center(25, "Z+X+C HYPER SWORD", HC_GRAY);
+    hud_center(26, "COMBINE Z X C FOR MORE", HC_GRAY);
     music_play("ROM:Title.vgm");
 }
 
@@ -163,6 +169,7 @@ static void enter_play(void)
     music_stop();
     score_reset();
     player_reset();
+    stages_done = 0;
     stage_boss_rush = first_stage >= STAGE_COUNT;
     hiscore_select(stage_boss_rush);
     stage_load(stage_boss_rush ? 0 : first_stage);
@@ -171,6 +178,7 @@ static void enter_play(void)
 
 static void next_stage(void)
 {
+    stages_done++;
     stage_load((uint8_t)(stage_num + 1));
     begin_stage();
 }
@@ -286,6 +294,10 @@ int main(void)
             if (in_pressed & (IN_LEFT | IN_RIGHT)) {
                 /* The stages, then the boss rush. */
                 first_stage = (uint8_t)((first_stage + (in_pressed & IN_LEFT ? STAGE_COUNT : 1)) % (STAGE_COUNT + 1));
+                title_stage();
+                sfx_player(SFX_LOCK, SFX_PRI_EVENT);
+            } else if (in_pressed & (IN_UP | IN_DOWN)) {
+                difficulty = (uint8_t)((difficulty + (in_pressed & IN_UP ? DIFF_COUNT - 1 : 1)) % DIFF_COUNT);
                 title_stage();
                 sfx_player(SFX_LOCK, SFX_PRI_EVENT);
             } else if (in_pressed & (IN_START | IN_FIRE)) {

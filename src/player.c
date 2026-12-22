@@ -29,15 +29,16 @@ static uint8_t fire_cd;
 static uint8_t sword_tick;
 static uint8_t shown_weapon = 0xFF, shown_gauge = 0xFF, shown_lives = 0xFF, shown_level = 0xFF;
 static uint8_t extend_timer, level_timer;
+static bool armor; /* TEDDY BEAR's: the next hit breaks it, not the ship */
 
 uint8_t wp_level[10];
 uint8_t hit_weapon;
 static uint16_t wp_xp[10];
 /* Experience to reach each level. */
-static const uint16_t level_xp[WP_LEVELS] = {0, 50, 150, 300, 500};
+static const uint16_t level_xp[WP_LEVELS] = {0, 100, 300};
 #define LEVEL_ROW 19
 
-/* A firing interval at the current weapon's level: x1 down to x1/2. */
+/* A firing interval at the current weapon's level: x1 down to x3/4. */
 static uint8_t cd(uint8_t w, uint8_t base)
 {
     return (uint8_t)((base * (8 - wp_level[w]) + 7) >> 3);
@@ -50,14 +51,16 @@ static uint8_t cd(uint8_t w, uint8_t base)
  * Homing missiles: while the button is held, a lock-on ring grows out from
  * the ship. Each target it sweeps over is locked, marked with a reticle,
  * and LOCK_DELAY frames later gets a missile of its own. After a full sweep
- * the ring starts again with fresh locks.
+ * the ring starts again with fresh locks. It is out in 9 frames, but stops
+ * at 80 pixels (further was too strong) and locks few targets a sweep.
  */
 #define LOCK_N (SPR_LOCK_N - SPR_LOCK_RING)
-#define LOCK_DELAY 12 /* less 2 a level */
+#define LOCK_DELAY 5 /* less 1 a level */
 #define RING_MIN 10
-#define RING_MAX 96
-#define RING_GROW 3  /* pixels a frame, plus 1 a level */
-#define RING_REST 16 /* frames at full size before the next sweep, less 2 a level */
+#define RING_MAX 80
+#define RING_GROW 8  /* pixels a frame, plus 1 a level */
+#define RING_REST 24 /* frames at full size before the next sweep, less 4 a level */
+static const uint8_t lock_most[WP_LEVELS] = {2, 3, 4}; /* targets a sweep, up to LOCK_N */
 static uint8_t ring_r, ring_rest;
 static uint8_t lock_n;
 static uint8_t lock_ref[LOCK_N], lock_timer[LOCK_N]; /* timer 0 = missile away */
@@ -93,21 +96,21 @@ static void missiles(void)
         lock_n = 0;
     } else if (ring_r < RING_MAX) {
         ring_r += (uint8_t)(RING_GROW + wp_level[WP_MISSILE]);
-    } else if (++ring_rest >= RING_REST - 2 * wp_level[WP_MISSILE]) {
+    } else if (++ring_rest >= RING_REST - 4 * wp_level[WP_MISSILE]) {
         ring_rest = 0;
         ring_r = RING_MIN;
         lock_n = 0;
     }
 
     /* Lock anything inside the ring. Distance is max + min/2, near enough a circle. */
-    for (uint8_t i = 0; i < tgt_n && lock_n < LOCK_N; i++) {
+    for (uint8_t i = 0; i < tgt_n && lock_n < lock_most[wp_level[WP_MISSILE]]; i++) {
         uint8_t cx = (uint8_t)((tgt_x0[i] >> 1) + (tgt_x1[i] >> 1));
         uint8_t cy = (uint8_t)((tgt_y0[i] >> 1) + (tgt_y1[i] >> 1));
         uint8_t ax = absdiff8(cx, pl_bx), ay = absdiff8(cy, pl_by);
         uint16_t d = ax > ay ? (uint16_t)ax + (ay >> 1) : (uint16_t)ay + (ax >> 1);
         if (d <= ring_r && !locked(tgt_ref[i])) {
             lock_ref[lock_n] = tgt_ref[i];
-            lock_timer[lock_n] = (uint8_t)(LOCK_DELAY - 2 * wp_level[WP_MISSILE]);
+            lock_timer[lock_n] = (uint8_t)(LOCK_DELAY - wp_level[WP_MISSILE]);
             lock_n++;
             sfx_player(SFX_LOCK, SFX_PRI_FIRE);
         }
@@ -174,8 +177,21 @@ void player_hide(void)
     spr_hide(&spr[SPR_SWORD]);
 }
 
+/* Armoured, the ship's gray plating (colors 3 and 4) turns the blue of its
+ * trim (6 and 7). */
+void player_paint(bool blue)
+{
+    static const uint16_t plate[2][2] = {
+        {COLOR_FROM_RGB8(96, 104, 136) | COLOR_ALPHA_MASK, COLOR_FROM_RGB8(152, 168, 192) | COLOR_ALPHA_MASK},
+        {COLOR_FROM_RGB8(24, 48, 128) | COLOR_ALPHA_MASK, COLOR_FROM_RGB8(48, 96, 208) | COLOR_ALPHA_MASK},
+    };
+    xram0_write(PAL_ADDR(PAL_PLAYER) + 3 * sizeof(uint16_t), plate[blue], sizeof(plate[0]));
+}
+
 void player_respawn(void)
 {
+    armor = difficulty == DIFF_TEDDY;
+    player_paint(armor);
     pl_x = Q4(PF_W / 2);
     pl_y = Q4(PF_H - 30);
     pl_state = PL_ALIVE;
@@ -187,7 +203,7 @@ void player_respawn(void)
 
 void player_reset(void)
 {
-    pl_lives = 3;
+    pl_lives = difficulty == DIFF_TEDDY ? 5 : 3;
     sword_gauge = 0;
     hyper_timer = 0;
     pl_weapon = WP_VULCAN;
@@ -211,6 +227,15 @@ void player_hit(void)
 {
     if (!player_vulnerable())
         return;
+    if (armor) {
+        /* The armour takes it: a second and a half to get clear. */
+        armor = false;
+        player_paint(false);
+        invuln = 90;
+        fx_explode(pl_x >> 4, pl_y >> 4, 0);
+        sfx_player(SFX_BOSS_HIT, SFX_PRI_TOP);
+        return;
+    }
     fx_explode(pl_x >> 4, pl_y >> 4, 1);
     fx_explode((pl_x >> 4) - 6, (pl_y >> 4) + 4, 0);
     fx_explode((pl_x >> 4) + 6, (pl_y >> 4) - 4, 0);
@@ -254,9 +279,10 @@ static void fire(uint8_t w)
     case WP_VULCAN:
         if (fire_cd == 0 && shots_count(SK_VULCAN) < 8 + 2 * wp_level[w]) {
             shot_fire(SK_VULCAN, nx, (uint8_t)(ny - 4), ANG_UP, 128);
-            /* Its rate tops out early: it is the strongest gun as it is. */
-            static const uint8_t vulcan_cd[WP_LEVELS] = {4, 4, 4, 3, 3};
-            fire_cd = vulcan_cd[wp_level[w]];
+            /* It is the strongest gun as it is: every 4 frames, and from LV2
+             * one bolt in four comes a frame sooner, at LV3 one in two. */
+            static uint8_t bolt;
+            fire_cd = (++bolt & 3) < wp_level[w] ? 3 : 4;
             sfx_player(SFX_VULCAN, SFX_PRI_FIRE);
         }
         break;
@@ -278,13 +304,11 @@ static void fire(uint8_t w)
         break;
     case WP_SPREAD:
         if (fire_cd == 0) {
-            /* Five orbs; seven from LV3. Its rate only climbs to LV2's, and
-             * from LV4 the orbs hit harder instead (shots.c). */
-            static const uint8_t spread_cd[WP_LEVELS] = {10, 9, 9, 8, 8};
+            /* Five orbs; seven at LV3, at LV2's rate. */
             int8_t step = wp_level[w] >= 2 ? 8 : 12;
             for (int8_t a = -24; a <= 24; a += step)
                 shot_fire(SK_SPREAD, nx, ny, (uint8_t)(ANG_UP + a), 88);
-            fire_cd = spread_cd[wp_level[w]];
+            fire_cd = wp_level[w] ? 9 : 10;
             sfx_player(SFX_SPREAD, SFX_PRI_FIRE);
         }
         break;
@@ -378,11 +402,12 @@ static void update_sword(uint8_t w, int16_t sx, int16_t sy)
         sword_x1 = pl_bx < 231 ? (uint8_t)(pl_bx + 24) : 255;
         sword_y0 = pl_by > 36 ? (uint8_t)(pl_by - 36) : 0;
         sword_y1 = (uint8_t)(pl_by - 4);
-        /* 3 every 8 frames = 22/s at LV1, faster and harder each level;
-         * it also absorbs pink bullets. fire() counts fire_cd down. */
+        /* 3 every 8 frames = 22/s at LV1, 30/s, then 4 every 5 = 48/s: it has
+         * to get close. It also absorbs pink bullets. fire() counts fire_cd down. */
         if (fire_cd == 0) {
+            static const uint8_t sword_cd[WP_LEVELS] = {8, 6, 5};
             sword_strike((uint8_t)(3 + (wp_level[WP_SWORD] >> 1)));
-            fire_cd = cd(WP_SWORD, 8);
+            fire_cd = sword_cd[wp_level[WP_SWORD]];
         }
         if ((sword_tick & 15) == 0)
             sfx_player(SFX_SWORD, SFX_PRI_FIRE);
@@ -581,7 +606,7 @@ void player_hud(bool force)
             uint16_t lo = level_xp[lv], hi = level_xp[lv + 1];
             halves = (uint8_t)((uint16_t)(wp_xp[lw] - lo) * 8 / (hi - lo));
         }
-        shown = (uint8_t)((lw << 4) | (lv << 3) | halves);
+        shown = (uint8_t)((lw * WP_LEVELS + lv) * 8 + halves);
     }
     if (shown != shown_level || force) {
         shown_level = shown;

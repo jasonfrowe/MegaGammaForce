@@ -16,15 +16,15 @@ static uint8_t snext;
 
 /*
  * Damage per hit. Tuned against the Vulcan (3 per bolt every 4 frames,
- * 45 per second, every 3 from LV4), the strongest weapon:
+ * 45 per second, 51 at LV3), the strongest weapon:
  *   Spread  1 x 5 orbs every 10 frames  30/s if all hit, ~18/s typical
  *   Homing  1 x 2 darts every 24 frames  5/s, but it never misses
  *   Back    1 per side shot
- *   Missile 3 per locked target, one sweep of the lock-on ring at a time
+ *   Missile 5 per locked target, one sweep of the lock-on ring at a time
  */
-/* Missiles hit hard enough to destroy small fry in one: darts, wasps,
- * saucers and ground turrets. */
-static const uint8_t kind_dmg[] = {0, 3, 1, 1, 1, 0, 8};
+/* Missiles hit hard enough to destroy small fry in one: darts, wasps
+ * and saucers. */
+static const uint8_t kind_dmg[] = {0, 3, 1, 1, 1, 0, 5};
 
 void shots_reset(void)
 {
@@ -76,8 +76,6 @@ void shot_fire(uint8_t kind, uint8_t bx, uint8_t by, uint8_t angle, uint8_t spee
     skind[i] = kind;
     sweap[i] = pl_weapon;
     sdmg[i] = kind_dmg[kind];
-    if (kind == SK_SPREAD && wp_level[WP_SPREAD] >= 3)
-        sdmg[i] = 2; /* from LV4 orbs hit harder instead of coming faster */
     sx[i] = (uint16_t)bx << 8;
     sy[i] = (uint16_t)by << 8;
     sang[i] = angle;
@@ -131,7 +129,7 @@ void shot_missile(uint8_t bx, uint8_t by, uint8_t angle, uint8_t ref)
     sx[i] = (uint16_t)bx << 8;
     sy[i] = (uint16_t)by << 8;
     sang[i] = angle;
-    sspeed[i] = 24; /* launches slow, then accelerates */
+    sspeed[i] = 48; /* launches slow, then accelerates */
     slife[i] = 120;
     sref[i] = ref;
     set_velocity(i);

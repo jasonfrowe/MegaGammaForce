@@ -72,6 +72,19 @@ uint8_t enemies_alive(void)
     return n;
 }
 
+/* The bigger enemies toughen as the weapons level up: a quarter more hit
+ * points after three stages done, a half more after six. It goes by stages
+ * done, not the stage's number: a game can begin at stage 9 with LV1 weapons. */
+#define TOUGH_HP 8
+
+static uint8_t spawn_hp(uint8_t type)
+{
+    uint8_t hp = etypes[type].hp;
+    if (hp < TOUGH_HP || stages_done < 3)
+        return hp;
+    return (uint8_t)(hp + ((uint8_t)(hp * (stages_done < 6 ? 1 : 2) + 3) >> 2));
+}
+
 int8_t enemy_spawn(uint8_t type, uint8_t color, int16_t gx, int16_t gy, uint8_t param)
 {
     /* Ground units need a plane 0 sprite, which only the low slots have. */
@@ -84,7 +97,7 @@ int8_t enemy_spawn(uint8_t type, uint8_t color, int16_t gx, int16_t gy, uint8_t 
         const etype_t *t = &etypes[type];
         e_type[j] = type;
         e_color[j] = color;
-        e_hp[j] = t->hp;
+        e_hp[j] = spawn_hp(type);
         e_state[j] = 0;
         e_timer[j] = 0;
         e_flash[j] = 0;
@@ -311,8 +324,8 @@ static void think(uint8_t i)
             e_vy[i] = 0;
             if (t == 20 || t == 70) {
                 uint8_t base = (uint8_t)(t == 20 ? 0 : 16);
-                for (uint8_t k = 0; k < 8; k++)
-                    bullet_fire(gx, gy, (uint8_t)(base + k * 32), 26, (t == 20) ? BK_BLUE : BK_PINK);
+                uint8_t kind = t == 20 ? BK_BLUE : BK_PINK;
+                bullet_volley(gx, gy, base, 26, kind, kind, 8, 32);
                 sfx_enemy(SFX_ENEMY_FIRE, SFX_PRI_FIRE);
             }
             if (t > 120) {
@@ -369,11 +382,8 @@ static void think(uint8_t i)
         /* Weaves down; stings once on the way. */
         e_vy[i] = 26;
         e_x[i] = e_base[i] + (int16_t)(((int16_t)SIN8((uint8_t)(t * 4)) * weave_px(i)) >> 3);
-        if (t == 40 && alive) {
-            uint8_t a = aim_at_player(i);
-            for (int8_t k = -1; k <= 1; k++)
-                bullet_fire(gx, gy + 6, (uint8_t)(a + k * 10), 38, BK_NEEDLE);
-        }
+        if (t == 40 && alive)
+            bullet_fan(gx, gy + 6, aim_at_player(i), 38, BK_NEEDLE, 3, 10);
         break;
     case ET_TRAIN:
         /* Rolls up the track; gun cars shoot, the locomotive sprays pink. */
@@ -394,8 +404,7 @@ static void think(uint8_t i)
             if (c == 0)
                 bullet_fan(gx, gy - 8, aim_at_player(i), 26, BK_BLUE, 3, 14);
             else if (c == 60) {
-                for (uint8_t k = 0; k < 8; k++)
-                    bullet_fire(gx, gy, (uint8_t)(k * 32 + (t & 31)), 22, BK_PINK);
+                bullet_volley(gx, gy, (uint8_t)(t & 31), 22, BK_PINK, BK_PINK, 8, 32);
                 sfx_enemy(SFX_ENEMY_FIRE, SFX_PRI_FIRE);
             }
         }

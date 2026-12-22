@@ -7,7 +7,7 @@
 #define SCORE_DIGITS 7
 
 extern uint8_t score_d[SCORE_DIGITS]; /* most significant first */
-extern uint8_t hiscore_d[SCORE_DIGITS];
+extern uint8_t *hiscore_d; /* the table in play's */
 extern uint8_t score_extends; /* extra lives earned, not yet handed out */
 
 /*
@@ -31,7 +31,7 @@ void chain_break(void);
 void score_hud(bool force);
 /* Just the high score, for the title screen. */
 void score_hud_hiscore(void);
-/* Put the boss rush's high score in play, or the normal one. */
+/* Put the boss rush's high score in play, or the current difficulty's. */
 void hiscore_select(bool rush);
 void hiscore_load(void);
 void hiscore_save(void);

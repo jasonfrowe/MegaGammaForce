@@ -20,7 +20,8 @@ Extra lives at 50,000 and 100,000 points, then every 100,000.
 Shoot each boss apart before its core for 100% destruction.
 Left and right on the title screen choose the starting stage, or the
 BOSS RUSH past stage 9: all nine bosses, one after another, with its
-own high score.
+own high score. Up and down choose the difficulty: NORMAL has half of
+EXPERT's bullets, and TEDDY BEAR adds two ships and armor for each.
 The stages: the Sky Fortress, the Neon Spires, the Iron Tide, where the
 battleship LEVIATHAN waits, the Scorched Sands, the Frozen Strait, the
 Ascent into orbit, the Sea of Tranquility on the Moon, the Deep Field,

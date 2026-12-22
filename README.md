@@ -50,8 +50,8 @@ From strongest to weakest:
 - **Wide Shot**: a forward bolt plus weak shots to the sides and behind.
 - **Homing Missiles**: hold it and a lock-on ring grows out from the ship.
   Everything the ring sweeps over gets a reticle and, a moment later, a
-  missile of its own that chases that target and no other. Up to six locks
-  a sweep, then the ring starts again. Strong against bosses with many
+  missile of its own that chases that target and no other. Two locks a
+  sweep at LV1, four at LV3, then the ring starts again. Strong against bosses with many
   parts, slow against a lone target.
 - **Homing**: lock-on darts from the wingtips. They never miss, so they
   hit softly.
@@ -64,9 +64,9 @@ From strongest to weakest:
   holding the sword never sets it off.
 
 Damage per second, against the Vulcan's 45: Spread 30 (all five orbs
-hitting), Sword 22, Homing Plasma 7.5, Homing 7.5. Homing Missiles do 8 per
-locked target per sweep of the ring, about a second: enough to destroy
-darts, wasps, saucers and ground turrets in one hit. These are the LV1
+hitting), Sword 22, Homing Plasma 7.5, Homing 7.5. Homing Missiles do 5 per
+locked target per sweep of the ring, about half a second: enough to destroy
+darts, wasps and saucers in one hit. These are the LV1
 numbers; the table is in `src/shots.c` and `src/player.c`.
 
 ### Weapon levels
@@ -74,17 +74,30 @@ numbers; the table is in `src/shots.c` and `src/player.c`.
 As in Radiant Silvergun, each gun and the Radiant Sword gains experience
 from what it destroys: a point or two for small fry, more for gunships,
 gunboats and boss parts. The kill goes to the weapon that fired the shot.
-At 50, 150, 300 and 500 experience the weapon goes up a level, to LV5, and
+At 100 and 300 experience the weapon goes up a level, to LV3, and
 LEVEL UP! flashes in the playfield. The HUD shows the level and the
 progress to the next under the weapon's name.
 
-Most weapons fire faster with every level, up to twice the LV1 rate at
-LV5, and the sword also hits harder. Homing Missiles lock and sweep
-faster. The Spread fires seven orbs from LV3 and hits harder from LV4, but
-its rate only climbs a little. The Vulcan, already the strongest, gains
-experience at half the rate and speeds up only at LV4, so the weaker
-weapons are the ones worth using to level up. Levels carry over between stages and reset with a new
-game.
+Most weapons fire faster with every level, about a third faster at LV3.
+The sword gains more, and hits harder too. Homing Missiles lock more targets and sweep
+faster. The Spread fires seven orbs at LV3, but its rate only climbs a
+little. The Vulcan, already the strongest, gains experience at half the
+rate and speeds up least, so the weaker weapons are the ones worth using to
+level up. Levels carry over between stages and reset with a new game.
+
+The bigger enemies (turrets, drones, tanks, gunboats, trains and gunships)
+toughen to match: a quarter more armor once you have finished three stages,
+and half more after six, counted from wherever the game began.
+
+### Difficulty
+
+Up and down on the title screen choose it. Each keeps its own high score.
+
+- **NORMAL**, the default: about half of EXPERT's bullets.
+- **EXPERT**: everything fires.
+- **TEDDY BEAR**: NORMAL's bullets, five ships instead of three, and
+  armor. Each ship takes one hit before it is lost, and is blue while it
+  still can.
 
 ### The chain
 
@@ -298,10 +311,10 @@ reserved for sound effects.
 emulator the build puts beside the ROM. Scripts name the game's variables
 directly (`poke first_stage 2`). `boss` warps to the boss and fights it
 invulnerable; `soak` plays the stage holding fire. Both print
-`lag_frames`, the count of frames where the game logic overran, which
+`lag_frames`, on EXPERT, the count of frames where the game logic overran, which
 stays at 0. `--stage N` picks the stage (scripts of your own can poke
 `first_stage` on the title screen), and `--phi2` slows the 6502 to
-measure headroom: at 7 MHz no stage drops more than a frame.
+measure headroom: at 7 MHz no stage drops more than two frames.
 
 ```sh
 python3 tools/playtest.py boss --stage 3 --out /tmp

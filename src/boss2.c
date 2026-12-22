@@ -106,8 +106,7 @@ static void attack(void)
     if (pods_dead() >= 2 || t > 1500 || angry) {
         if (t % (angry ? 36 : 50) == 0) {
             int16_t x = part_px[BP_CORE], y = part_py[BP_CORE];
-            for (uint8_t k = 0; k < 16; k++)
-                bullet_fire(x, y, (uint8_t)(k * 16 + spin), 22, (k & 1) ? BK_PINK : BK_BLUE);
+            bullet_volley(x, y, spin, 22, BK_BLUE, BK_PINK, 16, 16);
             spin += 7;
         }
         if (angry && t % 120 == 60) {

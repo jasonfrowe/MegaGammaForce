@@ -84,6 +84,7 @@ typedef struct
 extern uint8_t stage_phase;
 extern uint8_t stage_num;           /* 0-based */
 extern const stage_def_t *stage;    /* stage_defs[stage_num] */
+extern volatile uint8_t stages_done; /* finished since the game began, wherever it began */
 extern volatile uint8_t first_stage; /* where a new game starts, for testing;
                                      * STAGE_COUNT for the boss rush */
 /* The boss rush, chosen on the title screen: every stage, but straight

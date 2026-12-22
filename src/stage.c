@@ -238,6 +238,7 @@ static uint8_t g_wave[GROUPS], g_left[GROUPS], g_timer[GROUPS], g_x[GROUPS];
 uint8_t stage_phase;
 uint8_t stage_num;
 const stage_def_t *stage = &stage_defs[0];
+volatile uint8_t stages_done;
 volatile uint8_t first_stage; /* poked by test scripts */
 bool stage_boss_rush;
 static uint8_t loaded = 0xFF; /* the stage whose bank is in XRAM */

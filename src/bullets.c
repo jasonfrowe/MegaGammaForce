@@ -34,19 +34,35 @@ void bullets_reset(void)
     next_free = 0;
 }
 
-void bullet_fire(int16_t gx, int16_t gy, uint8_t angle, uint8_t speed, uint8_t kind)
+/*
+ * NORMAL and TEDDY BEAR have about half the bullets: single shots go half the
+ * time, fans and rings have half as many over the same spread, and fewer fly
+ * at once.
+ */
+#define BL_EASY 40
+
+/* Whether a single shot goes: by this row of bits, one of each pair set, but
+ * in no steady rhythm. Of two guns that fire together, strict turns would
+ * silence the same one for good. */
+static bool single_goes(void)
+{
+    static uint16_t row = 0x6996;
+    if (difficulty == DIFF_EXPERT)
+        return true;
+    row = (uint16_t)((row << 1) | (row >> 15));
+    return row & 1;
+}
+
+static void launch(int16_t gx, int16_t gy, uint8_t angle, uint8_t speed, uint8_t kind)
 {
     int16_t x = gx + BS_X, y = gy + BS_Y;
     if (x < 0 || x > 255 || y < 0 || y > 255)
         return;
+    if (bullet_count >= (difficulty == DIFF_EXPERT ? BL_N : BL_EASY))
+        return;
     uint8_t i = next_free;
-    for (uint8_t n = 0; n < BL_N; n++) {
-        if (bkind[i] == BK_NONE)
-            goto found;
+    while (bkind[i] != BK_NONE)
         i = (uint8_t)((i + 1) & (BL_N - 1));
-    }
-    return;
-found:
     next_free = (uint8_t)((i + 1) & (BL_N - 1));
     bullet_count++;
     bkind[i] = kind;
@@ -60,12 +76,50 @@ found:
               big ? WH(16, 16) : WH(8, 8), OPT4);
 }
 
+void bullet_fire(int16_t gx, int16_t gy, uint8_t angle, uint8_t speed, uint8_t kind)
+{
+    if (single_goes())
+        launch(gx, gy, angle, speed, kind);
+}
+
+/* A fan's or ring's count for this mode. An odd one stays odd, so that its
+ * middle bullet, often the aimed one, stays. */
+static uint8_t thin(uint8_t n)
+{
+    if (difficulty == DIFF_EXPERT)
+        return n;
+    if (n == 1)
+        return single_goes();
+    uint8_t half = (uint8_t)((n + 1) >> 1);
+    if ((n & 1) && !(half & 1))
+        half--;
+    return half;
+}
+
+void bullet_volley(int16_t gx, int16_t gy, uint8_t angle, uint8_t speed, uint8_t kind, uint8_t kind2, uint8_t n,
+                   uint8_t step)
+{
+    uint8_t m = thin(n);
+    if (m != n)
+        step <<= 1;
+    for (; m; m--) {
+        launch(gx, gy, angle, speed, kind);
+        angle += step;
+        uint8_t k = kind;
+        kind = kind2;
+        kind2 = k;
+    }
+}
+
 void bullet_fan(int16_t gx, int16_t gy, uint8_t angle, uint8_t speed, uint8_t kind, uint8_t n, uint8_t step)
 {
-    uint8_t a = (uint8_t)(angle - (uint8_t)((n - 1) * step / 2));
-    for (uint8_t i = 0; i < n; i++) {
-        bullet_fire(gx, gy, a, speed, kind);
-        a += step;
+    uint8_t m = thin(n);
+    if (m != n)
+        step <<= 1;
+    angle -= (uint8_t)((m - 1) * step / 2);
+    for (; m; m--) {
+        launch(gx, gy, angle, speed, kind);
+        angle += step;
     }
 }
 

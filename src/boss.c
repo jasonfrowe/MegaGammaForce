@@ -80,8 +80,7 @@ static void script_attack(void)
         case PT_SPIRAL: {
             uint8_t s = spin[k & 15];
             uint8_t gap = (uint8_t)(256 / p->count);
-            for (uint8_t n = 0; n < p->count; n++)
-                bullet_fire(x, y, (uint8_t)(s + n * gap), p->speed, p->bullet);
+            bullet_volley(x, y, s, p->speed, p->bullet, p->bullet, p->count, gap);
             spin[k & 15] = (uint8_t)(s + p->step);
             break;
         }
