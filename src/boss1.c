@@ -8,6 +8,9 @@
 #include "xram.h"
 #include "gen/stage1.h"
 
+/* An overlay: see overlay.ld. */
+#pragma clang section text=".ovl1.text" rodata=".ovl1.rodata"
+
 /*
  * Stage 1: GAMMA CORE. A fortress-ship of eight parts: the core, two
  * wings carrying two turrets each, and a belly cannon.
@@ -63,8 +66,11 @@ static void attack(void)
     for (uint8_t i = BP_TUR0; i <= BP_TUR3; i++) {
         if (part_dead[i])
             continue;
+        bool shoot = (uint8_t)(t + i * 17) % 64 == 0;
+        if (!shoot && ((i ^ (uint8_t)t) & 3))
+            continue; /* turns every fourth frame */
         uint8_t a = boss_aim(i);
-        if ((uint8_t)(t + i * 17) % 64 == 0)
+        if (shoot)
             bullet_fire(part_px[i], part_py[i], a, 30, BK_BLUE);
     }
     /* Wings: pink fans, alternating sides. */

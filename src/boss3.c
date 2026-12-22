@@ -12,6 +12,9 @@
 #include "xram.h"
 #include "gen/stage3.h"
 
+/* An overlay: see overlay.ld. */
+#pragma clang section text=".ovl3.text" rodata=".ovl3.rodata"
+
 /*
  * Stage 3: LEVIATHAN. A battleship 416 pixels long, sailing bow first down
  * the screen. Its hull is plane 1's tile layer, so it costs no sprite time;
@@ -168,16 +171,22 @@ static void attack(void)
     for (uint8_t i = BP_TUR0; i <= BP_TUR5; i++) {
         if (part_dead[i])
             continue;
+        bool shoot = (t + i * 17) % 100 == 0;
+        if (!shoot && ((i ^ (uint8_t)t) & 3))
+            continue; /* turns every fourth frame */
         uint8_t a = boss_aim(i);
-        if ((t + i * 17) % 100 == 0 && part_py[i] > 0 && part_py[i] < PF_H && room(1))
+        if (shoot && part_py[i] > 0 && part_py[i] < PF_H && room(1))
             bullet_fire(part_px[i], part_py[i], a, 30, BK_BLUE);
     }
     /* Main guns: slow, heavy fans of blue. */
     for (uint8_t i = BP_GUN_A; i <= BP_GUN_B; i++) {
         if (part_dead[i])
             continue;
+        bool shoot = (t + (i - BP_GUN_A) * 75) % 150 == 0;
+        if (!shoot && ((i ^ (uint8_t)t) & 3))
+            continue;
         uint8_t a = boss_aim(i);
-        if ((t + (i - BP_GUN_A) * 75) % 150 == 0 && part_py[i] > 0 && part_py[i] < PF_H && room(4)) {
+        if (shoot && part_py[i] > 0 && part_py[i] < PF_H && room(4)) {
             bullet_fan(part_px[i] + (COS8(a) >> 3), part_py[i] + (SIN8(a) >> 3), a, 24, BK_BLUE_BIG, 4, 14);
             sfx_enemy(SFX_ENEMY_FIRE, SFX_PRI_EVENT);
         }

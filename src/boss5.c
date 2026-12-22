@@ -6,6 +6,9 @@
 #include "xram.h"
 #include "gen/stage5.h"
 
+/* An overlay: see overlay.ld. */
+#pragma clang section text=".ovl5.text" rodata=".ovl5.rodata"
+
 /*
  * Stage 5: GLACIER CRAWLER. A tracked fortress grinding up the ice with
  * the player in front of it. Its hull is plane 1's tile layer, and its

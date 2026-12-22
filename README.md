@@ -269,6 +269,18 @@ always or once the core is angry or another part is gone), run by
 `boss.c`. That costs a few hundred bytes a boss instead of a few KB,
 which matters: the program and its data live in the 6502's 64 KB too.
 
+Only one boss's code and tables are in RAM at a time. Each `boss<N>.c` is
+an overlay: `src/overlay.ld` links all nine at the same address, after the
+rest of the program, and the build cuts them out as `ROM:code<N>.bin`.
+`boss_bank_load()` loads one over the last, along with the boss's art. The
+slot is as big as the largest (boss 3, about 2.4 KB), and the overlays save
+about 6 KB. Code outside a `boss<N>.c` may reach into one only through its
+`boss_def_t`, once it is loaded; its variables stay resident.
+
+The boss engine spreads its work out: it fires one volley a frame, so
+patterns that come due together go off on successive frames, and each
+turret turns toward the ship every fourth frame.
+
 Every sprite list is mirrored in RAM and copied to XRAM once a frame,
 right after VSYNC. Bullets and shots keep 8.8 fixed point positions in a
 "bullet space" where the visible playfield fits in a byte, so collision

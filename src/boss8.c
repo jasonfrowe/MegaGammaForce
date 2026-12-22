@@ -6,6 +6,9 @@
 #include "xram.h"
 #include "gen/stage8.h"
 
+/* An overlay: see overlay.ld. */
+#pragma clang section text=".ovl8.text" rodata=".ovl8.rodata"
+
 /*
  * Stage 8: HIVE MOTHERSHIP. An alien ship grown, not built: a carapace of
  * honeycomb on plane 1's tile layer, veins pulsing out from the great eye
@@ -68,6 +71,8 @@ static const motion_t motion = {
 };
 
 #define RING_PERIOD 140
+#define RING 8 /* its place in patterns */
+#define GLARE 30 /* frames the eye glares first */
 
 static const pattern_t patterns[] = {
     /* part, kind, bullet, speed, period, phase, count, step, when, arg */
@@ -79,7 +84,7 @@ static const pattern_t patterns[] = {
     {BP_POD_R, PT_SPAWN, 0, 0, 200, 140, 1, COL_BLUE, WHEN_ALWAYS, ET_SAUCER},
     {BP_CLAW_L, PT_AIM, BK_PINK, 24, 110, 30, 5, 12, WHEN_ALWAYS, 0},
     {BP_CLAW_R, PT_AIM, BK_PINK, 24, 110, 85, 5, 12, WHEN_ALWAYS, 0},
-    {BP_EYE, PT_RING, BK_BLUE_BIG, 18, RING_PERIOD, 0, 12, 10, WHEN_ALWAYS, 0},
+    {BP_EYE, PT_RING, BK_BLUE_BIG, 18, RING_PERIOD, GLARE, 12, 10, WHEN_ALWAYS, 0},
     /* A mandible gone, it spits needles from the maw. */
     {BP_EYE, PT_DOWN, BK_NEEDLE, 44, 50, 25, 5, 10, WHEN_DEAD, BP_CLAW_L},
     {BP_EYE, PT_SPIRAL, BK_PINK, 22, 7, 0, 3, 9, WHEN_ANGRY, 0},
@@ -92,7 +97,7 @@ static void frame(uint8_t i, mode5_csprite_t *s)
         return;
     /* The eye glares as the next ring comes. */
     if (i == BP_EYE)
-        s->xram_sprite_ptr = IMG(BOSS_EYE) + ((boss_t % RING_PERIOD) >= RING_PERIOD - 30) * B8_BOSS_EYE_FRAME_BYTES;
+        s->xram_sprite_ptr = IMG(BOSS_EYE) + (boss_fighting() && boss_due(RING) <= GLARE) * B8_BOSS_EYE_FRAME_BYTES;
     else if (i == BP_POD_L || i == BP_POD_R)
         s->xram_sprite_ptr = IMG(BOSS_POD) + (((boss_t >> 4) + i) & 1) * B8_BOSS_POD_FRAME_BYTES;
     else if (i == BP_CLAW_L || i == BP_CLAW_R)

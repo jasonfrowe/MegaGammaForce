@@ -36,7 +36,7 @@ static const boss_def_t *def;
 
 /* ---- scripted bosses ---------------------------------------------- */
 
-static uint8_t orbit, spin[16];
+static uint8_t orbit;
 /* The center's path over the last TRAIL frames, for chains: x as is,
  * y + 64 so the entry from above the screen fits in a byte. */
 #define TRAIL 128
@@ -54,42 +54,64 @@ static bool script_enter(void)
     return boss_y >= Q4(def->motion->y);
 }
 
+/* Frames to each pattern's next volley. */
+#define PATTERNS_MAX 20
+static uint8_t due_in[PATTERNS_MAX];
+static uint8_t spin[PATTERNS_MAX];
+
+uint8_t boss_due(uint8_t k)
+{
+    return due_in[k];
+}
+
+/* Fire pattern k. False if it has nothing to fire now. */
+static bool volley(uint8_t k, const pattern_t *p)
+{
+    uint8_t i = p->part;
+    if (part_dead[i])
+        return false;
+    if (p->when != WHEN_ALWAYS) {
+        bool angry = core_angry();
+        if ((p->when == WHEN_ANGRY && !angry) || (p->when == WHEN_DEAD && !part_dead[p->arg]) ||
+            (p->when == WHEN_LATE && !angry && boss_t < 3600))
+            return false;
+    }
+    int16_t x = part_px[i], y = part_py[i];
+    if (y < 0 || y >= PF_H)
+        return false;
+    switch (p->kind) {
+    case PT_AIM:
+    case PT_DOWN:
+        bullet_fan(x, y, p->kind == PT_AIM ? angle_to((pl_x >> 4) - x, (pl_y >> 4) - y) : ANG_DOWN, p->speed, p->bullet,
+                   p->count, p->step);
+        break;
+    case PT_RING:
+    case PT_SPIRAL:
+        bullet_volley(x, y, spin[k], p->speed, p->bullet, p->bullet, p->count, (uint8_t)(256 / p->count));
+        spin[k] = (uint8_t)(spin[k] + p->step);
+        break;
+    case PT_SPAWN:
+        enemy_spawn(p->arg, p->step, x, y, 0);
+        break;
+    }
+    if (p->count >= 5)
+        sfx_enemy(SFX_ENEMY_FIRE, SFX_PRI_FIRE);
+    return true;
+}
+
+/* One volley a frame, as aiming and launching one is a good part of it: a
+ * pattern that comes due with another waits for the next frame. */
 static void script_attack(void)
 {
-    uint16_t t = boss_t;
-    bool angry = core_angry();
-    for (uint8_t k = 0; k < def->n_patterns; k++) {
-        const pattern_t *p = &def->patterns[k];
-        uint8_t i = p->part;
-        if (part_dead[i] || (uint8_t)(t % p->period) != p->phase)
+    const pattern_t *p = def->patterns;
+    bool fired = false;
+    for (uint8_t k = 0; k < def->n_patterns; k++, p++) {
+        if (due_in[k])
+            due_in[k]--;
+        if (due_in[k] || fired)
             continue;
-        if ((p->when == WHEN_ANGRY && !angry) || (p->when == WHEN_DEAD && !part_dead[p->arg]) ||
-            (p->when == WHEN_LATE && !angry && t < 3600))
-            continue;
-        int16_t x = part_px[i], y = part_py[i];
-        if (y < 0 || y >= PF_H)
-            continue;
-        uint8_t a;
-        switch (p->kind) {
-        case PT_AIM:
-        case PT_DOWN:
-            a = p->kind == PT_AIM ? angle_to((pl_x >> 4) - x, (pl_y >> 4) - y) : ANG_DOWN;
-            bullet_fan(x, y, a, p->speed, p->bullet, p->count, p->step);
-            break;
-        case PT_RING:
-        case PT_SPIRAL: {
-            uint8_t s = spin[k & 15];
-            uint8_t gap = (uint8_t)(256 / p->count);
-            bullet_volley(x, y, s, p->speed, p->bullet, p->bullet, p->count, gap);
-            spin[k & 15] = (uint8_t)(s + p->step);
-            break;
-        }
-        case PT_SPAWN:
-            enemy_spawn(p->arg, p->step, x, y, 0);
-            break;
-        }
-        if (p->count >= 5)
-            sfx_enemy(SFX_ENEMY_FIRE, SFX_PRI_FIRE);
+        due_in[k] = p->period;
+        fired = volley(k, p);
     }
 }
 
@@ -99,9 +121,9 @@ static void script_fight(void)
     uint16_t t = boss_fight_t;
     boss_x = Q4(PF_W / 2) + (int16_t)(((int16_t)SIN8((uint8_t)(t >> m->rate_x)) * m->amp_x) >> 3);
     boss_y = Q4(m->y) + (int16_t)(((int16_t)SIN8((uint8_t)(t >> m->rate_y)) * m->amp_y) >> 3);
-    /* Turrets track the player. */
+    /* Turrets track the player, each every fourth frame. */
     for (uint8_t i = 0; i < def->n; i++)
-        if (def->parts[i].kind == PK_TURRET && !part_dead[i])
+        if (((i ^ (uint8_t)t) & 3) == 0 && def->parts[i].kind == PK_TURRET && !part_dead[i])
             boss_aim(i);
     if (pl_state == PL_ALIVE)
         script_attack();
@@ -191,8 +213,10 @@ void boss_start(const boss_def_t *d)
         boss_y = Q4(-(int16_t)(h->h * 8) - 8);
     }
     orbit = 0;
-    for (uint8_t k = 0; k < 16; k++)
+    for (uint8_t k = 0; k < def->n_patterns; k++) {
         spin[k] = 0;
+        due_in[k] = (uint8_t)(def->patterns[k].phase + 1);
+    }
     for (uint8_t k = 0; k < TRAIL; k++) {
         trail_x[k] = (uint8_t)(boss_x >> 4);
         trail_y[k] = (uint8_t)((boss_y >> 4) + 64);
@@ -425,7 +449,12 @@ void boss_hud(bool force)
         hud_u16(33, 17, boss_destruction, 3, boss_destruction >= 100 ? HC_YELLOW : HC_WHITE, HC_PANEL);
         hud_text(36, 17, "%", HC_GRAY, HC_PANEL);
     }
+    /* The bar only when the hit points change: the divide is a slow one. */
+    static uint16_t last_hp;
     uint8_t c = def->core;
+    if (part_hp[c] == last_hp && !force && shown_hp != 0xFF)
+        return;
+    last_hp = part_hp[c];
     uint8_t h = (uint8_t)(((uint32_t)part_hp[c] * 14) / def->parts[c].hp);
     if (h != shown_hp || force) {
         shown_hp = h;

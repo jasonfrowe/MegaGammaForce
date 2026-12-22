@@ -95,6 +95,8 @@ extern bool stage_boss_rush;
 void stage_load(uint8_t n);
 /* Load stage n's boss into XRAM_BOSS, palettes and all. */
 void boss_bank_load(uint8_t n);
+/* Bring in overlay n (overlay.ld), over whichever was there. */
+void overlay_load(uint8_t n);
 bool stage_is_last(void);
 const char *stage_title(uint8_t n);
 void stage_reset(void);

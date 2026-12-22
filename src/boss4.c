@@ -5,6 +5,9 @@
 #include "xram.h"
 #include "gen/stage4.h"
 
+/* An overlay: see overlay.ld. */
+#pragma clang section text=".ovl4.text" rodata=".ovl4.rodata"
+
 /*
  * Stage 4: DUNE WYRM. A sandworm whose head winds a figure of eight while
  * nine armoured segments and a tail follow its path. The head is the core;

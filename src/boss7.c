@@ -6,6 +6,9 @@
 #include "xram.h"
 #include "gen/stage7.h"
 
+/* An overlay: see overlay.ld. */
+#pragma clang section text=".ovl7.text" rodata=".ovl7.rodata"
+
 /*
  * Stage 7: MASS DRIVER. A hovering gun platform built round a rail cannon
  * that runs its whole length, plane 1's tile layer, its coils charging by
@@ -71,11 +74,12 @@ static const motion_t motion = {
 };
 
 #define SLUG_PERIOD 160
+#define CHARGE 40 /* frames the muzzle glows first */
 #define SLUG(ph) {BP_MUZZLE, PT_DOWN, BK_NEEDLE, 60, SLUG_PERIOD, ph, 3, 6, WHEN_ALWAYS, 0}
 
 static const pattern_t patterns[] = {
     /* part, kind, bullet, speed, period, phase, count, step, when, arg */
-    SLUG(0), SLUG(4), SLUG(8), SLUG(12), SLUG(16), SLUG(20),
+    SLUG(CHARGE), SLUG(CHARGE + 4), SLUG(CHARGE + 8), SLUG(CHARGE + 12), SLUG(CHARGE + 16), SLUG(CHARGE + 20),
     {BP_TUR0, PT_AIM, BK_BLUE, 28, 90, 30, 1, 0, WHEN_ALWAYS, 0},
     {BP_TUR1, PT_AIM, BK_BLUE, 28, 90, 52, 1, 0, WHEN_ALWAYS, 0},
     {BP_TUR2, PT_AIM, BK_BLUE, 28, 90, 75, 1, 0, WHEN_ALWAYS, 0},
@@ -96,7 +100,7 @@ static void frame(uint8_t i, mode5_csprite_t *s)
         return;
     /* The muzzle glows as the next burst charges. */
     if (i == BP_MUZZLE)
-        s->xram_sprite_ptr = IMG(BOSS_MUZZLE) + ((boss_t % SLUG_PERIOD) >= SLUG_PERIOD - 40 && (boss_t & 4)) *
+        s->xram_sprite_ptr = IMG(BOSS_MUZZLE) + (boss_fighting() && boss_due(0) <= CHARGE && (boss_t & 4)) *
                                                     B7_BOSS_MUZZLE_FRAME_BYTES;
     else if (i == BP_CAP_L || i == BP_CAP_R)
         s->xram_sprite_ptr = IMG(BOSS_CAP) + (((boss_t >> 3) + i) & 1) * B7_BOSS_CAP_FRAME_BYTES;

@@ -8,6 +8,9 @@
 #include "xram.h"
 #include "gen/stage2.h"
 
+/* An overlay: see overlay.ld. */
+#pragma clang section text=".ovl2.text" rodata=".ovl2.rodata"
+
 /*
  * Stage 2: SPIRE WARDEN. A defence core with three pods orbiting it, a twin
  * cannon slung beneath and two shoulder turrets. The pods spin faster as
@@ -80,8 +83,11 @@ static void attack(void)
     for (uint8_t i = BP_TUR_L; i <= BP_TUR_R; i++) {
         if (part_dead[i])
             continue;
+        bool shoot = (uint8_t)(t + i * 35) % 70 == 0;
+        if (!shoot && ((i ^ (uint8_t)t) & 3))
+            continue; /* turns every fourth frame */
         uint8_t a = boss_aim(i);
-        if ((uint8_t)(t + i * 35) % 70 == 0)
+        if (shoot)
             bullet_fire(part_px[i], part_py[i], a, 32, BK_BLUE);
     }
     /* Cannon: charges, then sweeps a stream of needles across the screen. */

@@ -81,6 +81,20 @@ foreach(track Title Stage1 Boss Stage2 Stage3 Boss3 Stage4 Boss4 Stage5 Boss5 St
 endforeach()
 rp6502_asset(MegaGammaForce help src/help.txt)
 
+# The bosses' code: overlays (src/overlay.ld), cut out of the linked program
+# as ROM:code<N>.bin and loaded with the boss's art.
+target_link_options(MegaGammaForce PRIVATE -T ${CMAKE_CURRENT_SOURCE_DIR}/src/overlay.ld)
+set_property(TARGET MegaGammaForce APPEND PROPERTY LINK_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/overlay.ld)
+foreach(n RANGE 1 9)
+    set(out ${CMAKE_CURRENT_BINARY_DIR}/code${n}.bin)
+    add_custom_command(TARGET MegaGammaForce POST_BUILD
+        COMMAND ${CMAKE_OBJCOPY} -O binary --only-section=.ovl${n} $<TARGET_FILE:MegaGammaForce>.elf ${out}
+        BYPRODUCTS ${out}
+        VERBATIM
+    )
+    rp6502_byproduct(MegaGammaForce code${n}.bin ${out})
+endforeach()
+
 rp6502_executable(MegaGammaForce DATA default RESET default)
 rp6502_web(MegaGammaForce)
 

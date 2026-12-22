@@ -70,7 +70,7 @@ typedef struct
     uint8_t bullet; /* BK_ */
     uint8_t speed;
     uint8_t period; /* frames between volleys */
-    uint8_t phase;  /* frame within the period it fires on */
+    uint8_t phase;  /* frames into the fight of the first */
     uint8_t count;
     uint8_t step;   /* angle step (256 to a turn) */
     uint8_t when;   /* WHEN_ */
@@ -157,6 +157,8 @@ void boss_damage(uint8_t part, uint8_t dmg);
 bool boss_done(void);
 bool boss_fighting(void);
 void boss_hud(bool force);
+/* For a scripted boss: frames until its pattern k comes due. */
+uint8_t boss_due(uint8_t k);
 /* Turn a turret part toward the player; returns the angle to the player. */
 uint8_t boss_aim(uint8_t part);
 

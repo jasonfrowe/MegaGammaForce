@@ -266,8 +266,22 @@ static void load_file(const char *name, uint8_t first_pal, uint8_t npal, uint16_
     close(fd);
 }
 
+void overlay_load(uint8_t n)
+{
+    extern uint8_t __ovl_start[], __ovl_end[];
+    static char name[] = "ROM:code0.bin";
+    name[8] = (char)('0' + n);
+    int fd = open(name, O_RDONLY);
+    if (fd < 0)
+        return;
+    read(fd, __ovl_start, (size_t)(__ovl_end - __ovl_start));
+    close(fd);
+}
+
+/* Stage n's boss: its code, its art and its palettes. No boss may be about. */
 void boss_bank_load(uint8_t n)
 {
+    overlay_load((uint8_t)(n + 1));
     load_file(stage_defs[n].boss_bank, PAL_LAYER, 3, XRAM_BOSS);
     bg_capture_layer();
 }

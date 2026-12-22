@@ -5,6 +5,9 @@
 #include "xram.h"
 #include "gen/stage9.h"
 
+/* An overlay: see overlay.ld. */
+#pragma clang section text=".ovl9.text" rodata=".ovl9.rodata"
+
 /*
  * Stage 9: GAMMA PRIME, the last boss. The Gamma Core's true form, a
  * sunburst fortress feeding on the Sun: gold plating on plane 1's tile
@@ -75,6 +78,8 @@ static const motion_t motion = {
 };
 
 #define BEAM_PERIOD 150
+#define BEAM 10 /* its place in patterns */
+#define CHARGE 40 /* frames the emitter glows first */
 
 static const pattern_t patterns[] = {
     /* part, kind, bullet, speed, period, phase, count, step, when, arg */
@@ -89,9 +94,9 @@ static const pattern_t patterns[] = {
     {BP_CANNON_L, PT_RING, BK_PINK, 20, 130, 30, 10, 7, WHEN_ALWAYS, 0},
     {BP_CANNON_R, PT_RING, BK_PINK, 20, 130, 95, 10, 7, WHEN_ALWAYS, 0},
     /* The emitter glows, then fires three quick fans of needles straight down. */
-    {BP_EMITTER, PT_DOWN, BK_NEEDLE, 52, BEAM_PERIOD, 0, 7, 8, WHEN_ALWAYS, 0},
-    {BP_EMITTER, PT_DOWN, BK_NEEDLE, 52, BEAM_PERIOD, 6, 6, 8, WHEN_ALWAYS, 0},
-    {BP_EMITTER, PT_DOWN, BK_NEEDLE, 52, BEAM_PERIOD, 12, 7, 8, WHEN_ALWAYS, 0},
+    {BP_EMITTER, PT_DOWN, BK_NEEDLE, 52, BEAM_PERIOD, CHARGE, 7, 8, WHEN_ALWAYS, 0},
+    {BP_EMITTER, PT_DOWN, BK_NEEDLE, 52, BEAM_PERIOD, CHARGE + 6, 6, 8, WHEN_ALWAYS, 0},
+    {BP_EMITTER, PT_DOWN, BK_NEEDLE, 52, BEAM_PERIOD, CHARGE + 12, 7, 8, WHEN_ALWAYS, 0},
     {BP_CORE, PT_RING, BK_BLUE_BIG, 16, 170, 85, 12, 10, WHEN_ALWAYS, 0},
     /* Its emitter gone, the core pours its light out in a spiral... */
     {BP_CORE, PT_SPIRAL, BK_PINK, 20, 9, 0, 2, 13, WHEN_DEAD, BP_EMITTER},
@@ -110,7 +115,7 @@ static void frame(uint8_t i, mode5_csprite_t *s)
         s->xram_sprite_ptr = IMG(BOSS_CANNON) + (((boss_t >> 4) + i) & 1) * B9_BOSS_CANNON_FRAME_BYTES;
     else if (i == BP_EMITTER) /* glowing as the beam charges */
         s->xram_sprite_ptr = IMG(BOSS_EMITTER) +
-                             ((boss_t % BEAM_PERIOD) >= BEAM_PERIOD - 40 && (boss_t & 4)) * B9_BOSS_EMITTER_FRAME_BYTES;
+                             (boss_fighting() && boss_due(BEAM) <= CHARGE && (boss_t & 4)) * B9_BOSS_EMITTER_FRAME_BYTES;
     else if (i == BP_CORE)
         s->xram_sprite_ptr = IMG(BOSS_CORE) + ((boss_t >> 3) & 1) * B9_BOSS_CORE_FRAME_BYTES;
 }

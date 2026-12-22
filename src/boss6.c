@@ -5,6 +5,9 @@
 #include "xram.h"
 #include "gen/stage6.h"
 
+/* An overlay: see overlay.ld. */
+#pragma clang section text=".ovl6.text" rodata=".ovl6.rodata"
+
 /*
  * Stage 6: HALO STATION. An orbital ring station, its hull plane 1's tile
  * layer, running lights chasing round the ring. Six turrets on the ring,
