@@ -38,7 +38,7 @@ static uint8_t gstate;
 static uint16_t gtimer;
 static bool paused;
 static uint16_t results_bonus;
-static bool all_clear; /* the results of the last stage, then the ending */
+static bool all_clear; /* the last boss is destroyed: the results, then the ending */
 
 static void clear_playfield(void)
 {
@@ -176,10 +176,15 @@ static void enter_play(void)
     begin_stage();
 }
 
+/* On to the next stage, or the last one again if its boss got away. */
 static void next_stage(void)
 {
-    stages_done++;
-    stage_load((uint8_t)(stage_num + 1));
+    if (stage_is_last()) {
+        stage_load(stage_num);
+    } else {
+        stages_done++;
+        stage_load((uint8_t)(stage_num + 1));
+    }
     begin_stage();
 }
 
@@ -192,7 +197,7 @@ static void enter_results(void)
     results_bonus = (uint16_t)boss_destruction * 100;
     if (boss_destruction >= 100)
         results_bonus += 10000;
-    all_clear = stage_is_last();
+    all_clear = stage_is_last() && !boss_escaped;
     hud_center(4, stage->name, HC_WHITE);
     hud_center(6, boss_escaped ? "BOSS ESCAPED" : "STAGE CLEAR", boss_escaped ? HC_RED : HC_YELLOW);
     hud_text(10, 10, "DESTRUCTION", HC_CYAN, HC_CLEAR);
@@ -204,6 +209,8 @@ static void enter_results(void)
     hud_u16(21, 14, results_bonus, 5, HC_YELLOW, HC_CLEAR);
     if (boss_destruction >= 100)
         hud_center(17, "PERFECT DESTRUCTION!", HC_PINK);
+    if (boss_escaped && stage_is_last())
+        hud_center(17, "GO AFTER IT AGAIN!", HC_PINK);
     /* Victory music for a destroyed boss; the jingle alone when it got away. */
     if (boss_escaped) {
         music_stop();

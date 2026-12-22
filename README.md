@@ -137,7 +137,7 @@ or, past stage 9, the **BOSS RUSH**: all nine bosses in order, each over
 its own stage, with the results between them and no waves. The boss rush keeps its own high score
 (RUSH HI), saved alongside the main one.
 Score, lives and the chain carry from one stage to the next. Clearing
-the last stage ends the game.
+the last stage ends the game, once GAMMA PRIME is destroyed.
 
 Stage 2's towers, stage 5's icebergs, stage 6's satellites and stage 8's asteroids stand as high as you fly. Flying into one is fatal, and
 they stop your Vulcan, Spread, Homing darts and the Wide Shot's rear shots,
@@ -170,7 +170,8 @@ Absorb pink bullets with the sword to charge the Hyper Sword.
   and the GLACIER CRAWLER are below you and can be flown over.
 - **Reinforcements**: with its core under half, a boss calls in up to four
   waves of fighters.
-- After four minutes, the boss escapes.
+- After four minutes, the boss escapes. If GAMMA PRIME does, you play its
+  stage again.
 
 - **GAMMA CORE**: the core, two wings with two turrets each,
   and a belly cannon that lobs big pink orbs. The part nearest you flashes,
