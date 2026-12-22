@@ -70,6 +70,8 @@ int8_t tgt_nearest(uint8_t bx, uint8_t by)
 void tgt_damage(uint8_t i, uint8_t dmg)
 {
     uint8_t ref = tgt_ref[i];
+    if (ref == TGT_NONE)
+        return;
     if (ref >= TGT_BOSS)
         boss_damage((uint8_t)(ref - TGT_BOSS), dmg);
     else

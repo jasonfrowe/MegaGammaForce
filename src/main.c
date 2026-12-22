@@ -9,6 +9,7 @@
 #include "input.h"
 #include "music.h"
 #include "player.h"
+#include "rockets.h"
 #include "score.h"
 #include "sfx.h"
 #include "shots.h"
@@ -16,6 +17,7 @@
 #include "stage.h"
 #include "targets.h"
 #include "util.h"
+#include "weather.h"
 #include "xram.h"
 #include "gen/stage1.h"
 
@@ -229,6 +231,15 @@ static void enter_gameover(void)
     music_play_once("ROM:Gameover.vgm");
 }
 
+/* What only one stage has. */
+static void stage_effects(void)
+{
+    if (stage->blizzard)
+        weather_update();
+    if (stage->rockets)
+        rockets_update();
+}
+
 static void play_frame(void)
 {
     if (in_pressed & IN_START) {
@@ -246,6 +257,7 @@ static void play_frame(void)
     stage_update(scroll);
     enemies_update(scroll);
     boss_update();
+    stage_effects();
     player_update(stage_phase != SP_CLEAR);
     shots_update();
     bullets_update();
@@ -353,6 +365,7 @@ int main(void)
             tgt_clear();
             enemies_update(scroll);
             boss_update();
+            stage_effects();
             shots_update();
             bullets_update();
             fx_update(0);

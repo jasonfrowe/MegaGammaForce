@@ -3,6 +3,7 @@
 #include "bullets.h"
 #include "enemies.h"
 #include "game.h"
+#include "weather.h"
 #include "xram.h"
 #include "gen/stage5.h"
 
@@ -102,6 +103,13 @@ static void frame(uint8_t i, mode5_csprite_t *s)
         s->xram_sprite_ptr = IMG(BOSS_REACTOR) + ((boss_t >> 3) & 1) * B5_BOSS_REACTOR_FRAME_BYTES;
 }
 
+/* A blizzard blows up as the reactor wakes. */
+static void place(void)
+{
+    weather_storm = boss_fighting() &&
+                    (part_dead[BP_DRILL] || boss_t >= 3600 || part_hp[BP_REACTOR] < parts[BP_REACTOR].hp / 2);
+}
+
 const boss_def_t boss5 = {
     .portrait = IMG(PORTRAIT),
     .core_label = "REACTOR",
@@ -110,6 +118,7 @@ const boss_def_t boss5 = {
     .core = BP_REACTOR,
     .time_limit = BOSS_TIME,
     .bullet_cap = 36,
+    .place = place,
     .frame = frame,
     .motion = &motion,
     .patterns = patterns,

@@ -115,6 +115,7 @@ target_sources(MegaGammaForce PRIVATE
     src/shots.c
     src/fx.c
     src/player.c
+    src/rockets.c
     src/enemies.c
     src/stage.c
     src/boss.c
@@ -129,6 +130,7 @@ target_sources(MegaGammaForce PRIVATE
     src/boss9.c
     src/opl.c
     src/vgm.c
+    src/weather.c
     src/music.c
     src/sfx.c
 )

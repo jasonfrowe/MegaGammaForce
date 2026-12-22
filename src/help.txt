@@ -27,7 +27,10 @@ EXPERT's bullets, and TEDDY BEAR adds two ships and armor for each.
 The stages: the Sky Fortress, the Neon Spires, the Iron Tide, where the
 battleship LEVIATHAN waits, the Scorched Sands, the Frozen Strait, the
 Ascent into orbit, the Sea of Tranquility on the Moon, the Deep Field,
-and the Corona of the Sun, where GAMMA PRIME waits. Don't fly into the Neon Spires' towers, the Frozen Strait's
-icebergs, the satellites or the asteroids. They block most shots and
-enemy bullets, but missiles and plasma reach over them. Solar flares
-flicker before they erupt: be clear of them when they do.
+and the Corona of the Sun, where GAMMA PRIME waits.
+Don't fly into the Neon Spires' towers, the Frozen Strait's icebergs,
+the satellites or the asteroids. They block most shots and enemy
+bullets, but missiles and plasma reach over them. Blizzards push the
+ship to the left. On the Moon, rockets come from behind: when one
+hisses and blinks below the ship, move aside. Solar flares flicker
+before they erupt: be clear of them when they do.

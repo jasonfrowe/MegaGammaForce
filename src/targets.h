@@ -11,6 +11,7 @@
  */
 #define TGT_N 48
 #define TGT_BOSS 0x40
+#define TGT_NONE 0xFF /* stops shots; nothing can hurt it */
 
 extern uint8_t tgt_n;
 extern uint8_t tgt_x0[TGT_N], tgt_x1[TGT_N], tgt_y0[TGT_N], tgt_y1[TGT_N];

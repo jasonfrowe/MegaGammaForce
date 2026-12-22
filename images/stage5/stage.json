@@ -41,7 +41,15 @@
    "bin": "images/stage5/sky_fine.bin",
    "offset": 17514,
    "size": 108
+  },
+  {
+   "png": "images/stage5/snow.png",
+   "w": 32,
+   "h": 32,
+   "frames": 2,
+   "offset": 17622,
+   "size": 1024
   }
  ],
- "size": 17622
+ "size": 18646
 }

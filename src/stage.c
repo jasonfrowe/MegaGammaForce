@@ -8,9 +8,11 @@
 #include "game.h"
 #include "hud.h"
 #include "music.h"
+#include "rockets.h"
 #include "sfx.h"
 #include "sprites.h"
 #include "stage.h"
+#include "weather.h"
 #include "xram.h"
 #include "gen/stage1.h"
 #include "gen/stage1_data.h"
@@ -118,7 +120,7 @@ static const stage_def_t stage_defs[] = {
         .boss_bank = "ROM:boss5.bin",
         .name = "STAGE 5",
         .title = "FROZEN STRAIT",
-        .warning = "GLACIER CRAWLER ADVANCING",
+        .warning = "GLACIER CRAWLER ADVANCES",
         .music = "ROM:Stage5.vgm",
         .boss_music = "ROM:Boss5.vgm",
         .speed = 160,
@@ -133,6 +135,7 @@ static const stage_def_t stage_defs[] = {
         .sky_speed = S5_SKY_SPEED,
         .sky_clear = S5_SKY_CLEAR,
         .sky_fine = S5_SKY_FINE,
+        .blizzard = true,
         .boss = &boss5,
     },
     {
@@ -176,6 +179,7 @@ static const stage_def_t stage_defs[] = {
         .map = S7_MAP,
         .map_rows = S7_MAP_ROWS,
         .loop_rows = S7_MAP_LOOP_ROWS,
+        .rockets = true,
         .boss = &boss7,
     },
     {
@@ -374,6 +378,10 @@ static void warning_banner(bool red)
 
 void stage_reset(void)
 {
+    if (stage->blizzard)
+        weather_reset();
+    if (stage->rockets)
+        rockets_reset();
     stage_phase = SP_INTRO;
     next_wave = 0;
     next_ground = 0;

@@ -11,6 +11,7 @@
 #include "sprites.h"
 #include "targets.h"
 #include "util.h"
+#include "weather.h"
 
 int16_t pl_x, pl_y;
 uint8_t pl_bx, pl_by;
@@ -500,6 +501,8 @@ void player_update(bool controls)
         dy = (int16_t)((dy * 3) >> 2);
     }
     pl_x += dx;
+    if (controls)
+        pl_x -= weather_wind; /* a blizzard's; the ship does not bank for it */
     pl_y += dy;
     if (pl_x < X_MIN)
         pl_x = X_MIN;

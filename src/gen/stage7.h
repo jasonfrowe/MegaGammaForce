@@ -14,6 +14,12 @@
 
 #define S7_MAP 7400
 
+#define S7_ROCKET 9896
+#define S7_ROCKET_W 16
+#define S7_ROCKET_H 32
+#define S7_ROCKET_FRAMES 1
+#define S7_ROCKET_FRAME_BYTES 256
+
 #define B7_HULL_TILES 0
 #define B7_HULL_TILES_W 16
 #define B7_HULL_TILES_H 16
@@ -52,7 +58,7 @@
 #define B7_PORTRAIT_FRAMES 1
 #define B7_PORTRAIT_FRAME_BYTES 128
 
-#define S7_BANK_BYTES 9896
+#define S7_BANK_BYTES 10152
 #define B7_BANK_BYTES 7770
 #define S7_MAP_ROWS 208
 #define S7_MAP_COLS 12

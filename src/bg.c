@@ -51,6 +51,11 @@ static uint16_t fade_base[FADE_MAX];
 static uint8_t fade_level;
 static bool fade_dirty;
 
+/* The ground's palette, as captured and paler (bg_pale). */
+static palette_t pale_pal[BG_PALEST + 1];
+static uint8_t pale;
+static bool pale_dirty;
+
 /*
  * Flares (stage_def_t's flare_a): two groups of sky tiles drawn in SKY
  * entries 5-7 (A) and 8-10 (B), which this sets as they go. Each group
@@ -141,8 +146,50 @@ void bg_capture_layer(void)
     capture(2);
 }
 
+/* These two are in stage 5's overlay (overlay.ld), as weather.c is. */
+#pragma clang section text=".ovl5.text" rodata=".ovl5.rodata"
+
+/* Each step takes the colors another sixth of the way to white. */
+__attribute__((noinline)) static void make_pale(void)
+{
+    xram0_read(&pale_pal[0], PAL_ADDR(PAL_TILES), sizeof(palette_t));
+    for (uint8_t k = 1; k <= BG_PALEST; k++)
+        for (uint8_t i = 0; i < 16; i++) {
+            uint16_t c = pale_pal[0].c[i], out = COLOR_ALPHA_MASK;
+            if (!(c & COLOR_ALPHA_MASK))
+                out = c;
+            else
+                for (uint8_t sh = 0; sh < 16; sh += sh ? 5 : 6) { /* red, green, blue */
+                    uint8_t v = (uint8_t)((c >> sh) & 31);
+                    out |= (uint16_t)((uint16_t)(v + ((31 - v) * k + 3) / 6) << sh);
+                }
+            pale_pal[k].c[i] = out;
+        }
+    pale = 0;
+}
+
+void bg_pale(uint8_t level)
+{
+    if (level == pale)
+        return;
+    pale = level;
+    pale_dirty = true;
+    /* The colors that move go on from here. */
+    const uint16_t *c = pale_pal[level].c;
+    for (uint8_t i = 0; i < 3; i++)
+        shade[0][i] = c[2 + i];
+    lamp[0][0] = c[13];
+    lamp[0][1] = c[14];
+    pal_dirty = true;
+}
+
+#pragma clang section text="" rodata=""
+
 void bg_capture_palettes(void)
 {
+    pale_dirty = false; /* it was for the last stage's */
+    if (stage->blizzard)
+        make_pale();
     for (uint8_t p = 0; p < CYCLED; p++)
         capture(p);
     xram0_read(fade_base, PAL_ADDR(PAL_TILES) + stage->fade_first * 2, stage->fade_n * 2);
@@ -363,6 +410,10 @@ void bg_commit(void)
                 RIA.rw0 = (uint8_t)c;
                 RIA.rw0 = (uint8_t)(c >> 8);
             }
+    }
+    if (pale_dirty) {
+        pale_dirty = false;
+        xram0_write(PAL_ADDR(PAL_TILES), &pale_pal[pale], sizeof(palette_t));
     }
     if (pal_dirty) {
         pal_dirty = false;

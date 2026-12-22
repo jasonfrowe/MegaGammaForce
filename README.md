@@ -126,9 +126,9 @@ Extra lives (EXTEND!) come at 50,000 and 100,000 points, then every 100,000 afte
 | 2 | **Neon Spires**, a city at night | Tall towers to dodge (flying into one is fatal), tanks on the roads, wasps | SPIRE WARDEN |
 | 3 | **Iron Tide**, open ocean and jungle islands | Gunboats, island bunkers | Battleship LEVIATHAN |
 | 4 | **Scorched Sands**, desert dunes, plateaus and oases | Armoured trains on a railway, a sandstorm drifting over | DUNE WYRM |
-| 5 | **Frozen Strait**, pack ice and open leads | Icebergs to dodge, icebreakers in the water, snow tanks on plowed roads, blowing snow | GLACIER CRAWLER |
+| 5 | **Frozen Strait**, pack ice and open leads | Icebergs to dodge, icebreakers in the water, snow tanks on plowed roads; two blizzards, whose wind pushes the ship | GLACIER CRAWLER |
 | 6 | **Ascent**, climbing out of the atmosphere | The ocean darkens below, the Earth's glowing limb passes under you into black space; satellites to dodge | HALO STATION |
-| 7 | **Sea of Tranquility**, the Moon | Craters, lunar bases with domes and landing pads, rovers on the roads; open sky | MASS DRIVER |
+| 7 | **Sea of Tranquility**, the Moon | Craters, lunar bases with domes and landing pads, rovers on the roads; rockets from behind the ship; open sky | MASS DRIVER |
 | 8 | **Deep Field**, open space | Two starfields at two depths and a nebula; drifts of asteroids to dodge and hide behind | HIVE MOTHERSHIP |
 | 9 | **Corona**, over the surface of the Sun | A boiling surface and sunspots; solar flares that erupt in turn | GAMMA PRIME |
 
@@ -148,6 +148,15 @@ Stage 9's solar flares are another kind of hazard. They lie on the
 surface as dark filaments, flicker faster and faster in warning, then
 erupt for a moment, and flying through one then is fatal. They come in
 two sets that take turns. Shots, bullets and enemies pass through them.
+
+Stage 5's blizzards blow over two stretches of the stage. The wind pushes the
+ship to the left, twice as hard in gusts, when the ice turns paler too and
+what stands on it is harder to see.
+
+Stage 7's bases fire rockets up the screen from behind you, at where the ship
+is. One shows its nose at the bottom of the screen for most of a second,
+blinking and hissing, then shoots up. Touching it is fatal, and shots stop on
+it. They go on through the boss fight, less often.
 
 Enemy waves are laid out clear of them, and enemies that hold station while
 the sky slides under them or turn on you steer around obstacles: each stage
@@ -192,7 +201,8 @@ Absorb pink bullets with the sword to charge the Hyper Sword.
 - **GLACIER CRAWLER**: a tracked fortress grinding up the
   ice at you. Twin guns, four turrets, two hatches that launch fighters,
   and an ice drill at the front that sprays pink. The cryo reactor at the
-  rear is the core, and wakes up once the drill is gone.
+  rear is the core, and wakes up once the drill is gone or late in the
+  fight. A blizzard blows up with it, or once the core is under half.
 - **HALO STATION**: an orbital ring station. Six turrets on
   the ring, four gun satellites orbiting outside it (faster as they fall),
   and the core in the hub, shut until all four are down. It calls in a
@@ -261,7 +271,7 @@ XRAM holds what every stage shares (the ship, weapons, enemies, effects,
 sound effects, HUD) and, after it, about 34 KB for the current stage, in
 two parts. `ROM:stage<N>.bin` holds the stage's script (its air waves and
 ground units), ground and sky tiles and maps, its palettes and any art
-only it uses (stage 4's trains, GAMMA PRIME's nodes); it loads into `XRAM_BANK`.
+only it uses (stage 4's trains, stage 5's snow, stage 7's rockets, GAMMA PRIME's nodes); it loads into `XRAM_BANK`.
 `ROM:boss<N>.bin` holds the boss's art and palettes and loads into
 `XRAM_BOSS`. The HUD blacks out the
 playfield while they load. The title uses stage 1's files, which also
@@ -280,8 +290,10 @@ an overlay: `src/overlay.ld` links all nine at the same address, after the
 rest of the program, and the build cuts them out as `ROM:code<N>.bin`.
 `boss_bank_load()` loads one over the last, along with the boss's art. The
 slot is as big as the largest (boss 3, about 2.4 KB), and the overlays save
-about 6 KB. Code outside a `boss<N>.c` may reach into one only through its
-`boss_def_t`, once it is loaded; its variables stay resident.
+about 6 KB. An overlay also holds what only its stage needs: `weather.c` is in
+stage 5's and `rockets.c` in stage 7's, and are called only on those stages.
+Other code may reach into a `boss<N>.c` only through its `boss_def_t`, once it
+is loaded. Variables stay resident.
 
 The boss engine spreads its work out: it fires one volley a frame, so
 patterns that come due together go off on successive frames, and each

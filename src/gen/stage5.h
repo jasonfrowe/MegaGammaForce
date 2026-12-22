@@ -26,6 +26,12 @@
 
 #define S5_SKY_FINE 17514
 
+#define S5_SNOW 17622
+#define S5_SNOW_W 32
+#define S5_SNOW_H 32
+#define S5_SNOW_FRAMES 2
+#define S5_SNOW_FRAME_BYTES 512
+
 #define B5_HULL_TILES 0
 #define B5_HULL_TILES_W 16
 #define B5_HULL_TILES_H 16
@@ -64,7 +70,7 @@
 #define B5_BOSS_TURRET_FRAMES 8
 #define B5_BOSS_TURRET_FRAME_BYTES 128
 
-#define S5_BANK_BYTES 17622
+#define S5_BANK_BYTES 18646
 #define B5_BANK_BYTES 11994
 #define S5_MAP_ROWS 208
 #define S5_MAP_COLS 12

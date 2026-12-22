@@ -2,8 +2,9 @@
  * The SDK's rp6502 linker script, with overlays: code and constants that
  * share one stretch of RAM, at its end, below the stack. Each is a file in
  * the ROM (code<N>.bin; see CMakeLists.txt), and overlay_load() (stage.c)
- * brings one in over the last. Only one boss fights at a time, so each
- * boss<N>.c is one: its #pragma clang section puts it there.
+ * brings one in over the last, with each stage. Overlay N is what only stage N
+ * needs: its boss (boss<N>.c), stage 5's weather.c and stage 7's rockets.c. A
+ * #pragma clang section puts code there.
  *
  * Nothing outside may use an overlay's code or data unless it is the one
  * loaded. Variables are not in it: they stay with the rest of the game's.

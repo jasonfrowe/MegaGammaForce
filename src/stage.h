@@ -72,6 +72,8 @@ typedef struct
      * toward black as the scroll goes from fade_from to fade_to pixels. */
     uint8_t fade_first, fade_n;
     uint16_t fade_from, fade_to;
+    bool blizzard; /* weather.c */
+    bool rockets;  /* rockets.c */
     const boss_def_t *boss;
 } stage_def_t;
 

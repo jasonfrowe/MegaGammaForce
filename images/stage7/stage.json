@@ -18,7 +18,15 @@
    "bin": "images/stage7/map.bin",
    "offset": 7400,
    "size": 2496
+  },
+  {
+   "png": "images/stage7/rocket.png",
+   "w": 16,
+   "h": 32,
+   "frames": 1,
+   "offset": 9896,
+   "size": 256
   }
  ],
- "size": 9896
+ "size": 10152
 }
