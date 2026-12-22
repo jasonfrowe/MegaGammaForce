@@ -11,7 +11,6 @@ enum
     SP_WARNING,
     SP_BOSS,
     SP_CLEAR,
-    SP_RUSH, /* between the bosses of a boss rush */
 };
 
 /* A group of enemies: count of them, gap frames apart, each dx further
@@ -74,11 +73,6 @@ typedef struct
     uint8_t fade_first, fade_n;
     uint16_t fade_from, fade_to;
     const boss_def_t *boss;
-    /* A boss rush before the stage's own boss: these stages' bosses
-     * (0-based), one after another; then final_warning and the boss. */
-    const uint8_t *rush;
-    uint8_t rush_n;
-    const char *final_warning;
 } stage_def_t;
 
 extern uint8_t stage_phase;
@@ -88,15 +82,11 @@ extern volatile uint8_t stages_done; /* finished since the game began, wherever 
 extern volatile uint8_t first_stage; /* where a new game starts, for testing;
                                      * STAGE_COUNT for the boss rush */
 /* The boss rush, chosen on the title screen: every stage, but straight
- * to its boss, and stage 9 without its own rush. */
+ * to its boss. */
 extern bool stage_boss_rush;
 
 /* Make stage n current and load its files, behind a black curtain. */
 void stage_load(uint8_t n);
-/* Load stage n's boss into XRAM_BOSS, palettes and all. */
-void boss_bank_load(uint8_t n);
-/* Bring in overlay n (overlay.ld), over whichever was there. */
-void overlay_load(uint8_t n);
 bool stage_is_last(void);
 const char *stage_title(uint8_t n);
 void stage_reset(void);

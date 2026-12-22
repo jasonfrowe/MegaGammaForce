@@ -130,12 +130,11 @@ Extra lives (EXTEND!) come at 50,000 and 100,000 points, then every 100,000 afte
 | 6 | **Ascent**, climbing out of the atmosphere | The ocean darkens below, the Earth's glowing limb passes under you into black space; satellites to dodge | HALO STATION |
 | 7 | **Sea of Tranquility**, the Moon | Craters, lunar bases with domes and landing pads, rovers on the roads; open sky | MASS DRIVER |
 | 8 | **Deep Field**, open space | Two starfields at two depths and a nebula; drifts of asteroids to dodge and hide behind | HIVE MOTHERSHIP |
-| 9 | **Corona**, over the surface of the Sun | A boiling surface and sunspots; solar flares that erupt in turn; a boss rush | GAMMA PRIME |
+| 9 | **Corona**, over the surface of the Sun | A boiling surface and sunspots; solar flares that erupt in turn | GAMMA PRIME |
 
 On the title screen, left and right choose the stage a game starts on,
 or, past stage 9, the **BOSS RUSH**: all nine bosses in order, each over
-its own stage, with the results between them and no waves (and stage 9
-goes straight to GAMMA PRIME). The boss rush keeps its own high score
+its own stage, with the results between them and no waves. The boss rush keeps its own high score
 (RUSH HI), saved alongside the main one.
 Score, lives and the chain carry from one stage to the next. Clearing
 the last stage ends the game.
@@ -202,9 +201,6 @@ Absorb pink bullets with the sword to charge the Hyper Sword.
   slugs straight down, so get out from under it. Capacitor pods spray pink,
   turrets and hatches cover the rest. The breech is the core, and sprays
   at you once the muzzle is gone.
-- **The boss rush** (stage 9): the SPIRE WARDEN, the DUNE WYRM and the
-  HALO STATION return, one after another, each with its own music. Each
-  one's destruction bonus is paid as it goes down.
 - **GAMMA PRIME**: the Gamma Core's true form, a sunburst fortress of gold
   plate that dives at you. Its core is sealed, and only the Hyper Sword can
   break the two nodes at its top. The first opens the core; at half its
@@ -258,10 +254,7 @@ but from tables alone:
 a scripted boss can name a `hull_t` (its map, tiles and each part's
 socket), and the boss engine shows and moves the layer and writes craters
 for it. The boss file is reloaded whenever a stage starts, so the craters
-from the last attempt are gone. A stage can
-also name a boss rush (`stage_def_t`'s `rush`): before its own boss, it
-loads other stages' boss files over the current one in turn and fights
-them, then reloads its own.
+from the last attempt are gone.
 
 XRAM holds what every stage shares (the ship, weapons, enemies, effects,
 sound effects, HUD) and, after it, about 34 KB for the current stage, in
@@ -269,7 +262,7 @@ two parts. `ROM:stage<N>.bin` holds the stage's script (its air waves and
 ground units), ground and sky tiles and maps, its palettes and any art
 only it uses (stage 4's trains, GAMMA PRIME's nodes); it loads into `XRAM_BANK`.
 `ROM:boss<N>.bin` holds the boss's art and palettes and loads into
-`XRAM_BOSS`, so a boss can be swapped in mid-stage. The HUD blacks out the
+`XRAM_BOSS`. The HUD blacks out the
 playfield while they load. The title uses stage 1's files, which also
 hold the logo. The build checks that the largest stage and boss fit.
 

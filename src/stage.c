@@ -8,7 +8,6 @@
 #include "game.h"
 #include "hud.h"
 #include "music.h"
-#include "score.h"
 #include "sfx.h"
 #include "sprites.h"
 #include "stage.h"
@@ -33,9 +32,6 @@
 #include "gen/stage9_data.h"
 
 #define N(a) ((uint8_t)(sizeof(a) / sizeof((a)[0])))
-
-/* Stage 9's boss rush: the Spire Warden, the Dune Wyrm, the Halo Station. */
-static const uint8_t rush9[] = {1, 3, 5};
 
 static const stage_def_t stage_defs[] = {
     {
@@ -209,8 +205,7 @@ static const stage_def_t stage_defs[] = {
         .boss_bank = "ROM:boss9.bin",
         .name = "STAGE 9",
         .title = "CORONA",
-        .warning = "THE GUARDIANS RETURN",
-        .final_warning = "GAMMA PRIME IGNITES",
+        .warning = "GAMMA PRIME IGNITES",
         .music = "ROM:Stage9.vgm",
         .boss_music = "ROM:Final.vgm",
         .speed = 160,
@@ -225,8 +220,6 @@ static const stage_def_t stage_defs[] = {
         .sky_speed = S9_SKY_SPEED,
         .flare_a = S9_FLARE_A,
         .flare_b = S9_FLARE_B,
-        .rush = rush9,
-        .rush_n = N(rush9),
         .boss = &boss9,
     },
 };
@@ -244,7 +237,6 @@ volatile uint8_t first_stage; /* poked by test scripts */
 bool stage_boss_rush;
 static uint8_t loaded = 0xFF; /* the stage whose bank is in XRAM */
 static uint8_t next_wave, next_ground;
-static uint8_t rush_i; /* bosses of the rush begun */
 static uint16_t phase_timer;
 static uint8_t msg_timer, popup_timer;
 
@@ -267,7 +259,8 @@ static void load_file(const char *name, uint8_t first_pal, uint8_t npal, uint16_
     close(fd);
 }
 
-void overlay_load(uint8_t n)
+/* Bring in overlay n (overlay.ld), over whichever was there. */
+static void overlay_load(uint8_t n)
 {
     extern uint8_t __ovl_start[], __ovl_end[];
     static char name[] = "ROM:code0.bin";
@@ -280,7 +273,7 @@ void overlay_load(uint8_t n)
 }
 
 /* Stage n's boss: its code, its art and its palettes. No boss may be about. */
-void boss_bank_load(uint8_t n)
+static void boss_bank_load(uint8_t n)
 {
     overlay_load((uint8_t)(n + 1));
     load_file(stage_defs[n].boss_bank, PAL_LAYER, 3, XRAM_BOSS);
@@ -318,12 +311,6 @@ void stage_load(uint8_t n)
 const char *stage_title(uint8_t n)
 {
     return n < STAGE_COUNT ? stage_defs[n].title : "ALL NINE BOSSES";
-}
-
-/* The bosses of this stage's own rush: none in the boss rush mode. */
-static uint8_t rush_n(void)
-{
-    return stage_boss_rush ? 0 : stage->rush_n;
 }
 
 bool stage_is_last(void)
@@ -390,7 +377,6 @@ void stage_reset(void)
     stage_phase = SP_INTRO;
     next_wave = 0;
     next_ground = 0;
-    rush_i = 0;
     phase_timer = 0;
     popup_timer = 0;
     for (uint8_t i = 0; i < GROUPS; i++)
@@ -448,39 +434,14 @@ static void warn(const char *text)
     sfx_enemy(SFX_WARNING, SFX_PRI_TOP);
 }
 
-/* The next boss: in a rush, the next of the rush (its file loaded over the
- * last one's), then the stage's own. */
 static void begin_boss(void)
 {
-    uint8_t n = rush_i < rush_n() ? stage->rush[rush_i] : stage_num;
-    if (rush_n()) {
-        boss_bank_load(n);
-        frame_loaded = true;
-    }
     stage_phase = SP_BOSS;
     phase_timer = 0;
     for (uint8_t i = 0; i < GROUPS; i++)
-        g_left[i] = 0; /* none of the last boss's reinforcements */
-    boss_start(stage_defs[n].boss);
-    music_play(stage_defs[n].boss_music);
-    if (n != stage_num)
-        stage_message(0, stage_defs[n].warning, 120);
-}
-
-/* A boss of the rush is done: its bonus now, as the results would. */
-static void rush_done(void)
-{
-    static char line[] = "DESTROYED 000%";
-    uint8_t d = boss_destruction;
-    line[10] = (char)('0' + d / 100);
-    line[11] = (char)('0' + d / 10 % 10);
-    line[12] = (char)('0' + d % 10);
-    score_add((uint16_t)d * 100 + (d >= 100 ? 10000 : 0));
-    stage_message(boss_escaped ? "BOSS ESCAPED" : "BOSS DOWN", line, 150);
-    music_stop();
-    rush_i++;
-    stage_phase = SP_RUSH;
-    phase_timer = 0;
+        g_left[i] = 0; /* no stragglers among the boss's reinforcements */
+    boss_start(stage->boss);
+    music_play(stage->boss_music);
 }
 
 void stage_update(uint8_t scroll)
@@ -537,20 +498,8 @@ void stage_update(uint8_t scroll)
         if (boss_fighting())
             run_groups(); /* the boss's reinforcements */
         if (boss_done()) {
-            if (rush_i < rush_n()) {
-                rush_done();
-            } else {
-                stage_phase = SP_CLEAR;
-                phase_timer = 0;
-            }
-        }
-        break;
-    case SP_RUSH:
-        if (phase_timer > 180) {
-            if (rush_i < rush_n())
-                begin_boss();
-            else
-                warn(stage->final_warning);
+            stage_phase = SP_CLEAR;
+            phase_timer = 0;
         }
         break;
     case SP_CLEAR:
