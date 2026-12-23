@@ -4,7 +4,9 @@
  * the ROM (code<N>.bin; see CMakeLists.txt), and overlay_load() (stage.c)
  * brings one in over the last, with each stage. Overlay N is what only stage N
  * needs: its boss (boss<N>.c), stage 5's weather.c and stage 7's rockets.c. A
- * #pragma clang section puts code there.
+ * #pragma clang section puts code there. The screens outside the game have one
+ * each: S the story (cutscene.c), H the high scores and J the jukebox. B
+ * is for the start of the program: loading the high scores.
  *
  * Nothing outside may use an overlay's code or data unless it is the one
  * loaded. Variables are not in it: they stay with the rest of the game's.
@@ -36,6 +38,10 @@ SECTIONS {
         .ovl7 { *(.ovl7.*) }
         .ovl8 { *(.ovl8.*) }
         .ovl9 { *(.ovl9.*) }
+        .ovlS { *(.ovlS.*) }
+        .ovlH { *(.ovlH.*) }
+        .ovlJ { *(.ovlJ.*) }
+        .ovlB { *(.ovlB.*) }
     }
     __ovl_end = .;
     __heap_start = .;

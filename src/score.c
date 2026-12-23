@@ -1,18 +1,12 @@
-#include <fcntl.h>
 #include <string.h>
-#include <unistd.h>
 #include "game.h"
+#include "hiscore.h"
 #include "hud.h"
 #include "score.h"
 #include "sprites.h"
 
 uint8_t score_d[SCORE_DIGITS];
-/* A high score for each difficulty and one for the boss rush, in the order
- * they are saved. EXPERT's and the rush's come first: they are all that a
- * file from before the difficulties holds. */
-#define HI_N 4
-static uint8_t hi[HI_N][SCORE_DIGITS] = {{0, 0, 5}, {0, 0, 5}, {0, 0, 5}, {0, 0, 5}};
-uint8_t *hiscore_d = hi[0];
+uint8_t hiscore_d[SCORE_DIGITS];
 
 uint8_t chain_level;
 uint8_t chain_max;
@@ -164,38 +158,7 @@ void score_hud(bool force)
     }
 }
 
-#define HISCORE_FILE "SAVE:megagammaforce.hi"
-
-void hiscore_select(bool rush)
+void hiscore_select(uint8_t t)
 {
-    static const uint8_t slot[DIFF_COUNT] = {[DIFF_EXPERT] = 0, [DIFF_NORMAL] = 2, [DIFF_TEDDY] = 3};
-    hiscore_d = hi[rush ? 1 : slot[difficulty]];
-}
-
-void hiscore_load(void)
-{
-    int fd = open(HISCORE_FILE, O_RDONLY);
-    if (fd < 0)
-        return;
-    for (uint8_t k = 0; k < HI_N; k++) {
-        uint8_t d[SCORE_DIGITS];
-        if (read(fd, d, sizeof(d)) != sizeof(d))
-            break;
-        bool good = true;
-        for (uint8_t i = 0; i < SCORE_DIGITS; i++)
-            if (d[i] > 9)
-                good = false;
-        if (good)
-            memcpy(hi[k], d, sizeof(d));
-    }
-    close(fd);
-}
-
-void hiscore_save(void)
-{
-    int fd = open(HISCORE_FILE, O_WRONLY | O_CREAT | O_TRUNC);
-    if (fd < 0)
-        return;
-    write(fd, hi, sizeof(hi));
-    close(fd);
+    memcpy(hiscore_d, hs_table[t][0].score, SCORE_DIGITS);
 }

@@ -4,6 +4,7 @@
 Scripts name the program's variables directly (poke first_stage 2): the
 emulator reads their addresses from the .sym file beside the ROM. This
 fills in {out}, the folder for screenshots, and {stage}, from 0.
+Scripts that go straight into a game: poke no_cutscenes 1 first.
 
 Built-in scripts (pass the name instead of a file; they play on EXPERT, which
 has the most bullets):
@@ -34,7 +35,7 @@ KEEP_ALIVE = "poke invuln 0xC8\npoke pl_lives 3\n"
 
 BUILTIN = {
     "boss": (
-        "run 60\npoke difficulty 0\npoke first_stage {stage}\npress z\nrun 2\nrelease z\nrun 100\n"
+        "run 60\npoke no_cutscenes 1\npoke difficulty 0\npoke first_stage {stage}\npress z\nrun 2\nrelease z\nrun 100\n"
         # View near the top of the map, distance near the end, no waves or
         # ground units left (they would hold back reinforcements), the sky
         # (if any) at its empty top.
@@ -48,7 +49,7 @@ BUILTIN = {
         + "shot \"{out}/boss_end.png\"\ndump lag_frames 2\ndump gstate 1\n"
     ),
     "soak": (
-        "run 60\npoke difficulty 0\npoke first_stage {stage}\npress z\nrun 2\nrelease z\nrun 10\n"
+        "run 60\npoke no_cutscenes 1\npoke difficulty 0\npoke first_stage {stage}\npress z\nrun 2\nrelease z\nrun 10\n"
         + "".join(
             f"press {k}\n" + (KEEP_ALIVE + "run 100\n") * 8 + f"dump lag_frames 2\nshot \"{{out}}/soak_{i}.png\"\nrelease {k}\n"
             for i, k in enumerate("zxcvbnzc")
@@ -73,7 +74,8 @@ def main():
     text = text.replace("{out}", args.out).replace("{stage}", str(args.stage - 1))
     with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False) as f:
         f.write(text)
-    cmd = [str(EMU), str(ROM), "--memseed", args.seed, "--mute", "--script", f.name]
+    # A save file of its own: the one beside the ROM has the player's scores.
+    cmd = [str(EMU), str(ROM), "--memseed", args.seed, "--mute", "--script", f.name, "--save-file", f.name + ".sav"]
     if args.phi2:
         cmd += ["--phi2", args.phi2]
     r = subprocess.run(cmd)

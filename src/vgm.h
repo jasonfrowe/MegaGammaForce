@@ -18,6 +18,9 @@ typedef struct {
     uint16_t buffer_size;
 } vgm_player_t;
 
+/* The channels keyed since it was last cleared, a bit each: 0 to 6. */
+extern uint8_t vgm_keyed;
+
 bool vgm_open(vgm_player_t *player, const char *path);
 void vgm_close(vgm_player_t *player);
 bool vgm_restart(vgm_player_t *player);

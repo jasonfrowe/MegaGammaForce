@@ -213,6 +213,28 @@ typedef struct
     uint16_t xram_tile_ptr;
 } mode2_config_t; /* layout */
 
+/* VGA Mode 3: Bitmap */
+
+#define xreg_vga_mode3(...) xreg(0x1, 0x0, 0x01, 3, __VA_ARGS__)
+
+#define MODE3_1BPP 0x00
+#define MODE3_2BPP 0x01
+#define MODE3_4BPP 0x02
+#define MODE3_8BPP 0x03
+#define MODE3_16BPP 0x04
+
+typedef struct
+{
+    bool x_wrap;
+    bool y_wrap;
+    int16_t x_pos_px;
+    int16_t y_pos_px;
+    int16_t width_px;
+    int16_t height_px;
+    uint16_t xram_data_ptr;
+    uint16_t xram_palette_ptr;
+} mode3_config_t; /* layout */
+
 /* VGA Mode 5: Sprite */
 
 #define xreg_vga_mode5(...) xreg(1, 0, 1, 5, __VA_ARGS__)
@@ -340,7 +362,7 @@ typedef struct
     uint8_t pcm[PCM_BUFFER];
     /* XRAM_BANK, the rest of XRAM, follows: the current stage's script,
      * ground and sky, then XRAM_BOSS, its boss, each loaded from the ROM
-     * (see stage.c). */
+     * (see stage.c); or a picture (scr_xram_t, screen.h). */
 } xram_layout_t;
 
 #define XRAM_OPL offsetof(xram_layout_t, opl)

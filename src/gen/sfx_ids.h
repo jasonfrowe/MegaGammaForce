@@ -20,6 +20,7 @@ enum
     SFX_BOSS_HIT,
     SFX_WARNING,
     SFX_HISS,
+    SFX_BLIP,
     SFX_EXPLODE,
     /* Samples, in the order of pcm.bin (CMakeLists.txt). */
     SFX_PCM,
@@ -30,7 +31,7 @@ enum
     SFX_COUNT,
 };
 
-#define SFX_BLOB_SIZE 809
+#define SFX_BLOB_SIZE 820
 
 /* Two PSG voices each. */
 enum
@@ -64,7 +65,8 @@ static const struct
     {LANE_ENEMY, {651, 662}}, /* BOSS_HIT */
     {LANE_ENEMY, {673, 714}}, /* WARNING */
     {LANE_ENEMY, {755, 766}}, /* HISS */
-    {LANE_BOOM, {777, 798}}, /* EXPLODE */
+    {LANE_ENEMY, {777, SFX_NO_VOICE}}, /* BLIP */
+    {LANE_BOOM, {788, 809}}, /* EXPLODE */
 };
 #endif
 

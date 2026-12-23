@@ -7,12 +7,16 @@
 #include <unistd.h>
 
 #include "opl.h"
+#include "xram.h"
+#include <rp6502.h>
 
 // VGM_SEEK_SET (0 on this platform's SDK) is only ever defined in stdio.h,
 // which drags in the full buffered-I/O/malloc subsystem for one constant.
 #define VGM_SEEK_SET 0
 
 #define VGM_MAX_COMMANDS_PER_UPDATE 256u
+
+uint8_t vgm_keyed;
 
 static uint32_t read_u32_le(const uint8_t *p) {
     return (uint32_t)p[0] | ((uint32_t)p[1] << 8u) | ((uint32_t)p[2] << 16u) | ((uint32_t)p[3] << 24u);
@@ -153,6 +157,10 @@ static bool parse_next_command(vgm_player_t *player, bool *track_ended) {
             *track_ended = true;
             player->reached_end = true;
             return false;
+        }
+        // A key going down, as the OPL2's registers in XRAM still have it up.
+        if ((reg & 0xF8) == 0xB0 && (value & 0x20) && !(xram1_peek8(XRAM_OPL + reg) & 0x20)) {
+            vgm_keyed |= (uint8_t)(1 << (reg & 7));
         }
         opl_write(reg, value);
         return true;

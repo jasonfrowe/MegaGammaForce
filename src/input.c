@@ -42,7 +42,7 @@ static const struct
     uint8_t field; /* 2 = BTN0, 3 = BTN1 */
     uint8_t mask;
     uint16_t bits;
-} padmap[] = {
+} padmap[] __attribute__((section(".rodata.padmap"))) = { /* or it takes the zero page */
     {2, GAMEPAD_BTN0_A, IN_A},
     {2, GAMEPAD_BTN0_B, IN_B},
     {2, GAMEPAD_BTN0_C, IN_C},

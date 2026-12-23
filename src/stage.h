@@ -82,13 +82,17 @@ extern uint8_t stage_num;           /* 0-based */
 extern const stage_def_t *stage;    /* stage_defs[stage_num] */
 extern volatile uint8_t stages_done; /* finished since the game began, wherever it began */
 extern volatile uint8_t first_stage; /* where a new game starts, for testing;
-                                     * STAGE_COUNT for the boss rush */
+                                     * STAGE_COUNT for the boss rush, then the jukebox */
 /* The boss rush, chosen on the title screen: every stage, but straight
  * to its boss. */
 extern bool stage_boss_rush;
 
 /* Make stage n current and load its files, behind a black curtain. */
 void stage_load(uint8_t n);
+/* Its place in XRAM is wanted for something else: load it anew next time. */
+void stage_forget(void);
+/* Bring in the code of an overlay (overlay.ld), over whichever was there. */
+void overlay_load(char which);
 bool stage_is_last(void);
 const char *stage_title(uint8_t n);
 void stage_reset(void);

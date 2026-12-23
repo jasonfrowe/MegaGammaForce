@@ -22,8 +22,11 @@ marked SHUT opens once the parts that guard it are gone. Don't fly into
 a boss in the air. Only the Hyper Sword breaks GAMMA PRIME's nodes.
 Left and right on the title screen choose the starting stage, or the
 BOSS RUSH past stage 9: all nine bosses, one after another, with its
-own high score. Up and down choose the difficulty: NORMAL has half of
-EXPERT's bullets, and TEDDY BEAR adds two ships and armor for each.
+own high scores; or the JUKEBOX, with all the music. Up and down
+choose the difficulty: NORMAL has half of EXPERT's bullets, and TEDDY
+BEAR adds two ships and armor for each.
+Between stages the story goes on: a gun turns the page, and Start skips
+the scene.
 The stages: the Sky Fortress, the Neon Spires, the Iron Tide, where the
 battleship LEVIATHAN waits, the Scorched Sands, the Frozen Strait, the
 Ascent into orbit, the Sea of Tranquility on the Moon, the Deep Field,

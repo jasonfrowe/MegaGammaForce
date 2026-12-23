@@ -263,12 +263,11 @@ static void load_file(const char *name, uint8_t first_pal, uint8_t npal, uint16_
     close(fd);
 }
 
-/* Bring in overlay n (overlay.ld), over whichever was there. */
-static void overlay_load(uint8_t n)
+void overlay_load(char which)
 {
     extern uint8_t __ovl_start[], __ovl_end[];
     static char name[] = "ROM:code0.bin";
-    name[8] = (char)('0' + n);
+    name[8] = which;
     int fd = open(name, O_RDONLY);
     if (fd < 0)
         return;
@@ -279,7 +278,7 @@ static void overlay_load(uint8_t n)
 /* Stage n's boss: its code, its art and its palettes. No boss may be about. */
 static void boss_bank_load(uint8_t n)
 {
-    overlay_load((uint8_t)(n + 1));
+    overlay_load((char)('1' + n));
     load_file(stage_defs[n].boss_bank, PAL_LAYER, 3, XRAM_BOSS);
     bg_capture_layer();
 }
@@ -288,6 +287,12 @@ static void boss_bank_load(uint8_t n)
 static wave_t waves[WAVES_MAX];
 static ground_t ground[GROUND_MAX];
 static uint8_t n_waves, n_ground;
+
+void stage_forget(void)
+{
+    sfx_stop_pcm();
+    loaded = 0xFF;
+}
 
 void stage_load(uint8_t n)
 {
@@ -315,7 +320,7 @@ void stage_load(uint8_t n)
 
 const char *stage_title(uint8_t n)
 {
-    return n < STAGE_COUNT ? stage_defs[n].title : "ALL NINE BOSSES";
+    return n < STAGE_COUNT ? stage_defs[n].title : n == STAGE_COUNT ? "ALL NINE BOSSES" : "ALL THE MUSIC";
 }
 
 bool stage_is_last(void)

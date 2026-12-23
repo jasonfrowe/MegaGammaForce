@@ -3,7 +3,8 @@
 A vertical shoot-'em-up for the [Picocomputer 6502](https://picocomputer.github.io/)
 in the spirit of *Radiant Silvergun*: three weapons that combine into
 seven attacks, a color chain, weapons that level up, and nine stages, each
-ending in a boss you take apart piece by piece, plus a boss rush mode.
+ending in a boss you take apart piece by piece, with a story between them,
+plus a boss rush mode and a jukebox.
 Written in C with [llvm-mos](https://llvm-mos.org/).
 
 <!-- rp6502
@@ -91,7 +92,7 @@ and half more after six, counted from wherever the game began.
 
 ### Difficulty
 
-Up and down on the title screen choose it. Each keeps its own high score.
+Up and down on the title screen choose it. Each keeps its own high scores.
 
 - **NORMAL**, the default: about half of EXPERT's bullets.
 - **EXPERT**: everything fires.
@@ -118,6 +119,20 @@ chain, and the Hyper Sword charge with it.
 
 Extra lives (EXTEND!) come at 50,000 and 100,000 points, then every 100,000 after that, up to seven ships.
 
+### The story
+
+Captain Maya Kestrel flies the GF-01, and Dr. Nathan Thorne is on the radio. A
+scene plays before each stage, and another once GAMMA PRIME is gone. A gun or
+the sword finishes the page, then turns it; Start skips the scene. The boss
+rush has none, nor has a stage 9 you have to play again.
+
+### High scores
+
+Each difficulty and the boss rush has a table of the five best, saved with
+three initials: up and down choose a letter, Z the next, X goes back. They show
+after a game, and on the title when nobody plays. A high score saved by an
+older version is kept, as YOU.
+
 ### The stages
 
 | Stage | Where | What's new | Boss |
@@ -134,8 +149,9 @@ Extra lives (EXTEND!) come at 50,000 and 100,000 points, then every 100,000 afte
 
 On the title screen, left and right choose the stage a game starts on,
 or, past stage 9, the **BOSS RUSH**: all nine bosses in order, each over
-its own stage, with the results between them and no waves. The boss rush keeps its own high score
-(RUSH HI), saved alongside the main one.
+its own stage, with the results between them and no waves. The boss rush keeps its own high scores
+(RUSH HI). After it comes the **JUKEBOX**: all 24 tracks, with a meter for each
+voice. Left and right change the track, Z plays or stops it, X goes back.
 Score, lives and the chain carry from one stage to the next. Clearing
 the last stage ends the game, once GAMMA PRIME is destroyed.
 
@@ -286,14 +302,22 @@ always or once the core is angry or another part is gone), run by
 which matters: the program and its data live in the 6502's 64 KB too.
 
 Only one boss's code and tables are in RAM at a time. Each `boss<N>.c` is
-an overlay: `src/overlay.ld` links all nine at the same address, after the
+an overlay: `src/overlay.ld` links them all at the same address, after the
 rest of the program, and the build cuts them out as `ROM:code<N>.bin`.
 `boss_bank_load()` loads one over the last, along with the boss's art. The
-slot is as big as the largest (boss 3, about 2.4 KB), and the overlays save
-about 6 KB. An overlay also holds what only its stage needs: `weather.c` is in
+slot is as big as the largest (boss 3, about 2.4 KB). The story
+(`cutscene.c`), the high scores (`hiscore.c`) and the jukebox (`jukebox.c`) are
+overlays too, S, H and J, and B loads the high scores at the start. Together
+they save about 17 KB. An overlay also holds what only its stage needs: `weather.c` is in
 stage 5's and `rockets.c` in stage 7's, and are called only on those stages.
 Other code may reach into a `boss<N>.c` only through its `boss_def_t`, once it
 is loaded. Variables stay resident.
+
+Those three screens share `src/screen.c`. Each has a picture, a 256-color
+Mode 3 bitmap on plane 0, 320 wide and up to 104 tall, which loads over the
+stage and boss in XRAM, 4 KB a frame so that the music keeps playing. A fade
+is eight palettes from the ROM, worked out by the build. The stage loads again
+afterwards.
 
 The boss engine spreads its work out: it fires one volley a frame, so
 patterns that come due together go off on successive frames, and each
@@ -315,6 +339,7 @@ The build packs static graphics and audio assets directly from `images/` and
 |---|---|
 | `tools/png2bin.py` | Run by the build: converts indexed 16-color PNG sprite and tile sheets (`images/*.png`) into 4bpp VGA data |
 | `tools/mkbank.py` | Run by the build: packs `images/stage<N>/{stage,boss}.json` and their PNGs/binaries into `ROM:stage<N>.bin` and `ROM:boss<N>.bin` |
+| `tools/mkstory.py` | Run by the build: packs each scene of `story/script.txt` with its pictures from `images/story/` into `ROM:scene<N>.bin`, and the high scores' and jukebox's screens |
 | `tools/mkpcm.py` | Run by the build: packs the sampled sound effects, `music/pcm/*.wav`, into `ROM:pcm.bin` |
 | `tools/export_vgm.py` | Exports hand-edited Furnace projects (`music/fur_levels/*.fur`) to `music/*.vgm` with Furnace's headless exporter |
 
@@ -322,6 +347,11 @@ The PNG sheets in `images/*.png` and `images/stage<N>/*.png` are indexed
 16-color images with frames side by side, so they open directly in Aseprite.
 Edit and save one, rebuild, and your change is in the game; a sheet must
 keep its frame size and frame count.
+
+The story's text is `story/script.txt`; its header explains it, and the build
+says if a page is too long. Its pictures are 256-color PNGs, and
+`images/story/anims.json` says how some of their colors move. The jukebox's
+track list is `story/jukebox.txt`.
 
 The OPL2 music tracks in `music/*.vgm` are streamed from the ROM while
 playing.
@@ -357,8 +387,10 @@ directly (`poke first_stage 2`). `boss` warps to the boss and fights it
 invulnerable; `soak` plays the stage holding fire. Both print
 `lag_frames`, on EXPERT, the count of frames where the game logic overran, which
 stays at 0. `--stage N` picks the stage (scripts of your own can poke
-`first_stage` on the title screen), and `--phi2` slows the 6502 to
-measure headroom: at 7 MHz no stage drops more than two frames.
+`first_stage` on the title screen, and `no_cutscenes` to go straight into the
+stage), and `--phi2` slows the 6502 to
+measure headroom: at 7 MHz no stage drops more than one frame. A run has a save file
+of its own, so your high scores are safe.
 
 ```sh
 python3 tools/playtest.py boss --stage 3 --out /tmp

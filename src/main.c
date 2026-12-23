@@ -2,15 +2,19 @@
 #include "bg.h"
 #include "boss.h"
 #include "bullets.h"
+#include "cutscene.h"
 #include "enemies.h"
 #include "fx.h"
 #include "game.h"
+#include "hiscore.h"
 #include "hud.h"
 #include "input.h"
+#include "jukebox.h"
 #include "music.h"
 #include "player.h"
 #include "rockets.h"
 #include "score.h"
+#include "screen.h"
 #include "sfx.h"
 #include "shots.h"
 #include "sprites.h"
@@ -34,7 +38,17 @@ enum
     GS_PLAY,
     GS_RESULTS,
     GS_GAMEOVER,
+    GS_SCENE,   /* cutscene.c */
+    GS_SCORES,  /* hiscore.c */
+    GS_JUKEBOX, /* jukebox.c */
 };
+
+/* What the title offers after the stages. */
+#define SEL_RUSH STAGE_COUNT
+#define SEL_JUKEBOX (STAGE_COUNT + 1)
+#define SEL_COUNT (STAGE_COUNT + 2)
+
+#define TITLE_IDLE 510 /* frames, then the high scores */
 
 static uint8_t gstate;
 static uint16_t gtimer;
@@ -111,15 +125,15 @@ static void title_stage(void)
     char t[] = "<  STAGE 1  >";
     t[9] = (char)('1' + first_stage);
     hud_clear_row(16);
-    hud_center(16, first_stage < STAGE_COUNT ? t : "<  BOSS RUSH  >", HC_CYAN);
+    hud_center(16, first_stage < SEL_RUSH ? t : first_stage == SEL_RUSH ? "<  BOSS RUSH  >" : "<  JUKEBOX  >", HC_CYAN);
     hud_clear_row(17);
     hud_center(17, stage_title(first_stage), HC_WHITE);
     static const char *const mode[DIFF_COUNT] = {"\x18 EXPERT \x19", "\x18 NORMAL \x19", "\x18 TEDDY BEAR \x19"};
     hud_clear_row(21);
     hud_center(21, mode[difficulty], HC_ORANGE);
     /* Each mode shows its own high score. */
-    hiscore_select(first_stage >= STAGE_COUNT);
-    hud_text(0, 5, first_stage >= STAGE_COUNT ? "RUSH HI" : "HISCORE", HC_CYAN, HC_PANEL);
+    hiscore_select(first_stage == SEL_RUSH ? HS_RUSH : difficulty);
+    hud_text(0, 5, first_stage == SEL_RUSH ? "RUSH HI" : "HISCORE", HC_CYAN, HC_PANEL);
     score_hud_hiscore();
 }
 
@@ -166,16 +180,55 @@ static void begin_stage(void)
     stage_reset();
 }
 
+static uint8_t scene; /* the cutscene playing: the stage to go on to, or the epilogue */
+
+static void enter_scene(uint8_t n)
+{
+    gstate = GS_SCENE;
+    scene = n;
+    overlay_load('S');
+    cutscene_start(n);
+}
+
+/* Go to stage n: its cutscene first, but for the boss rush. */
+static void enter_stage(uint8_t n)
+{
+    if (stage_boss_rush || no_cutscenes) {
+        stage_load(n);
+        begin_stage();
+    } else {
+        enter_scene(n);
+    }
+}
+
+/* The high scores: all of them, for the title, or this game's table. */
+static void enter_scores(bool attract)
+{
+    gstate = GS_SCORES;
+    overlay_load('H');
+    if (attract)
+        hiscore_attract();
+    else
+        hiscore_enter(stage_boss_rush ? HS_RUSH : difficulty);
+}
+
+static void enter_jukebox(void)
+{
+    gstate = GS_JUKEBOX;
+    music_stop();
+    overlay_load('J');
+    jukebox_start();
+}
+
 static void enter_play(void)
 {
     music_stop();
     score_reset();
     player_reset();
     stages_done = 0;
-    stage_boss_rush = first_stage >= STAGE_COUNT;
-    hiscore_select(stage_boss_rush);
-    stage_load(stage_boss_rush ? 0 : first_stage);
-    begin_stage();
+    stage_boss_rush = first_stage == SEL_RUSH;
+    hiscore_select(stage_boss_rush ? HS_RUSH : difficulty);
+    enter_stage(stage_boss_rush ? 0 : first_stage);
 }
 
 /* On to the next stage, or the last one again if its boss got away. */
@@ -183,11 +236,11 @@ static void next_stage(void)
 {
     if (stage_is_last()) {
         stage_load(stage_num);
+        begin_stage();
     } else {
         stages_done++;
-        stage_load((uint8_t)(stage_num + 1));
+        enter_stage((uint8_t)(stage_num + 1));
     }
-    begin_stage();
 }
 
 static void enter_results(void)
@@ -224,7 +277,6 @@ static void enter_results(void)
 
 static void enter_gameover(void)
 {
-    hiscore_save();
     gstate = GS_GAMEOVER;
     gtimer = 0;
     hud_center(13, "GAME OVER", HC_RED);
@@ -285,6 +337,7 @@ int main(void)
     music_init();
     sfx_init();
     rng_seed(ria_vsync());
+    overlay_load('B');
     hiscore_load();
     enter_title();
 
@@ -311,16 +364,46 @@ int main(void)
             gtimer++;
             hud_center(19, (gtimer & 32) ? "PRESS START" : "           ", HC_YELLOW);
             if (in_pressed & (IN_LEFT | IN_RIGHT)) {
-                /* The stages, then the boss rush. */
-                first_stage = (uint8_t)((first_stage + (in_pressed & IN_LEFT ? STAGE_COUNT : 1)) % (STAGE_COUNT + 1));
+                /* The stages, then the boss rush and the jukebox. */
+                first_stage = (uint8_t)((first_stage + (in_pressed & IN_LEFT ? SEL_COUNT - 1 : 1)) % SEL_COUNT);
+                gtimer = 0;
                 title_stage();
                 sfx_play(SFX_LOCK, SFX_PRI_EVENT);
             } else if (in_pressed & (IN_UP | IN_DOWN)) {
                 difficulty = (uint8_t)((difficulty + (in_pressed & IN_UP ? DIFF_COUNT - 1 : 1)) % DIFF_COUNT);
+                gtimer = 0;
                 title_stage();
                 sfx_play(SFX_LOCK, SFX_PRI_EVENT);
             } else if (in_pressed & (IN_START | IN_FIRE)) {
-                enter_play();
+                if (first_stage == SEL_JUKEBOX)
+                    enter_jukebox();
+                else
+                    enter_play();
+            } else if (gtimer >= TITLE_IDLE) {
+                enter_scores(true);
+            }
+            break;
+        case GS_SCENE:
+            if (cutscene_update())
+                break;
+            scr_close();
+            if (scene == SCENE_EPILOGUE) {
+                enter_scores(false);
+            } else {
+                stage_load(scene);
+                begin_stage();
+            }
+            break;
+        case GS_SCORES:
+            if (!hiscore_update()) {
+                scr_close();
+                enter_title();
+            }
+            break;
+        case GS_JUKEBOX:
+            if (!jukebox_update()) {
+                scr_close();
+                enter_title();
             }
             break;
         case GS_PLAY:
@@ -340,7 +423,6 @@ int main(void)
             }
             score_hud(false);
             if (gtimer > 240 && (in_pressed & (IN_START | IN_FIRE))) {
-                hiscore_save();
                 if (!all_clear) {
                     next_stage();
                 } else if (gtimer < 0x8000) {
@@ -354,7 +436,10 @@ int main(void)
                     hud_digits(16, 19, score_d, SCORE_DIGITS, HC_YELLOW);
                     sfx_play(SFX_CLEAR, SFX_PRI_TOP);
                 } else if (gtimer > 0x8000 + 120) {
-                    enter_title();
+                    if (stage_boss_rush || no_cutscenes)
+                        enter_scores(false);
+                    else
+                        enter_scene(SCENE_EPILOGUE);
                 }
             }
             break;
@@ -371,8 +456,9 @@ int main(void)
             fx_update(0);
             gtimer++;
             /* Back to the title when the music ends, or on a button. */
-            if (gtimer > 1440 || (gtimer > 90 && (in_pressed & (IN_START | IN_FIRE))))
-                enter_title();
+            if ((gtimer > 90 && (in_pressed & (IN_START | IN_FIRE))) ||
+                (gtimer > 90 && !music_playing()))
+                enter_scores(false);
             break;
         }
         }

@@ -86,19 +86,42 @@ foreach(n RANGE 1 9)
     endif()
 endforeach()
 
+# The story's scenes (story/script.txt), the high scores' picture, and the
+# jukebox's with its tracks (story/jukebox.txt): see src/screen.h.
+file(GLOB story_deps CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/images/story/* ${CMAKE_CURRENT_SOURCE_DIR}/story/*.txt)
+function(mgf_screen file)
+    set(out ${CMAKE_CURRENT_BINARY_DIR}/${file}.bin)
+    add_custom_command(
+        OUTPUT ${out}
+        COMMAND ${ART_PYTHON} ${CMAKE_CURRENT_SOURCE_DIR}/tools/mkstory.py ${ARGN} ${out}
+        DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/tools/mkstory.py ${CMAKE_CURRENT_SOURCE_DIR}/tools/png2bin.py ${story_deps}
+        VERBATIM
+    )
+    rp6502_asset(MegaGammaForce ${file}.bin ${out})
+endfunction()
+
+foreach(n RANGE 0 9)
+    math(EXPR scene "${n} + 1")
+    mgf_screen(scene${n} scene ${scene})
+endforeach()
+mgf_screen(hiscores hiscores)
+mgf_screen(jukebox jukebox)
+
 # Music, streamed from the ROM while playing.
-foreach(track Title Stage1 Boss Stage2 Stage3 Boss3 Stage4 Boss4 Stage5 Boss5 Stage6 Boss6 Stage7 Boss7 Stage8 Boss8 Stage9 Final Victory Gameover)
+foreach(track Title Stage1 Boss Stage2 Stage3 Boss3 Stage4 Boss4 Stage5 Boss5 Stage6 Boss6 Stage7 Boss7 Stage8 Boss8 Stage9 Final Victory Gameover
+        Prologue Briefing ActBreak Epilogue)
     if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/music/${track}.vgm)
         rp6502_asset(MegaGammaForce ${track}.vgm music/${track}.vgm)
     endif()
 endforeach()
 rp6502_asset(MegaGammaForce help src/help.txt)
 
-# The bosses' code: overlays (src/overlay.ld), cut out of the linked program
-# as ROM:code<N>.bin and loaded with the boss's art.
+# The bosses' code, and the story's, the high scores' and the jukebox's:
+# overlays (src/overlay.ld), cut out of the linked program
+# as ROM:code<N>.bin and loaded when needed.
 target_link_options(MegaGammaForce PRIVATE -T ${CMAKE_CURRENT_SOURCE_DIR}/src/overlay.ld)
 set_property(TARGET MegaGammaForce APPEND PROPERTY LINK_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/overlay.ld)
-foreach(n RANGE 1 9)
+foreach(n 1 2 3 4 5 6 7 8 9 S H J B)
     set(out ${CMAKE_CURRENT_BINARY_DIR}/code${n}.bin)
     add_custom_command(TARGET MegaGammaForce POST_BUILD
         COMMAND ${CMAKE_OBJCOPY} -O binary --only-section=.ovl${n} $<TARGET_FILE:MegaGammaForce>.elf ${out}
@@ -146,4 +169,8 @@ target_sources(MegaGammaForce PRIVATE
     src/weather.c
     src/music.c
     src/sfx.c
+    src/screen.c
+    src/cutscene.c
+    src/hiscore.c
+    src/jukebox.c
 )
