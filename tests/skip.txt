@@ -1,0 +1,13 @@
+# Start skips each stage's scene, and the stage it is for begins.
+stages 1-9
+run 60
+poke first_stage {stage}
+tap z
+run 60
+expect gstate 4
+shot "{out}/scene.png"
+tap enter
+run 120
+expect gstate 1
+expect stage_num {stage}
+expect lag_frames 0 0

@@ -401,3 +401,13 @@ of its own, so your high scores are safe.
 ```sh
 python3 tools/playtest.py boss --stage 3 --out /tmp
 ```
+
+`tests/run.py` runs all the tests, eight at a time, in about a minute: the
+story, the high scores and their save file, the jukebox, the gamepad, flying
+into enemies, losing the last ship to each boss, and dropped frames on every
+stage and boss. The top of the file explains how a test is written.
+
+```sh
+python3 tests/run.py            # everything
+python3 tests/run.py --no-lag   # without the dropped frames, in 15 seconds
+```

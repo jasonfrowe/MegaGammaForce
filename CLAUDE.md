@@ -14,16 +14,17 @@ engine. HANDOFF.md has the current state and the backlog.
   snippets, copied unchanged.
 
 ## Test
-- `python3 tools/playtest.py boss|soak --stage N [--phi2 7000] [--out DIR]`, or a script of your own. Runs
-  don't depend on each other: eight at once is fine. It must end with `lag_frames` 0 at 8 MHz, on every stage
-  and boss. Look at the pictures too, not only the numbers.
+- `python3 tests/run.py` (a minute, eight at a time; `--no-lag` 15 seconds): run it before every commit to the game.
+  All must pass, which includes `lag_frames` 0 at 8 MHz on every stage and boss. A new feature or a fixed bug gets a
+  test: `tests/<name>.txt`, whose commands are explained at the top of run.py. Look at the pictures too (`--out DIR`).
+- `python3 tools/playtest.py boss|soak --stage N [--phi2 7000] [--out DIR]`, or a script of your own, for one look.
 - Script commands: `run n`, `press`/`release key`, `pad 0 connect western sticks`, `pad 0 press a`, `poke sym[+off] b…`,
   `dump sym n`, `shot "f.png"`, `wav "f.wav" frames` (not with `--mute`).
 - Hooks: `no_cutscenes` (poke 1 on the title, or a stage waits for its scene), `first_stage` (0-8, 9 boss rush,
   10 jukebox), `difficulty` (0 EXPERT, the heaviest), `invuln`, `pl_lives`, `sword_gauge`. To go to a boss, as
   `playtest.py`'s `boss` does, also set `next_wave` and `next_ground` to 99.
-- After changing anything that starts, ends or leaves a fight or a screen, test **losing the last ship during
-  each boss**, then the title's controls and music.
+- What starts, ends or leaves a fight or a screen must survive **losing the last ship during each boss**, with the
+  title's controls and music after it: `die_fighting` and `die_arriving`.
 
 ## Memory: the hard limit
 - RAM: `__heap_start` (`llvm-nm` on the .elf) must stay 1 KB below 0xFF00; the link fails otherwise. Check it after

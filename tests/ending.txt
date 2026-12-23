@@ -1,0 +1,29 @@
+# After ALL CLEAR: the epilogue, the high scores with a new best, the title.
+run 60
+tap z
+run 60
+tap enter
+run 100
+poke stage_num 8
+poke all_clear 1
+poke results_bonus 0 0
+poke score_d 0 2 3 4 5 6 7
+poke gtimer 0xA0 0x80
+poke gstate 2
+run 2
+tap z
+run 100
+expect gstate 4
+shot "{out}/epilogue.png"
+tap enter
+run 100
+expect gstate 5
+expect hs_table+50 0 2 3 4 5 6 7
+repeat 3
+tap z
+run 10
+end
+run 60
+tap z
+run 60
+expect gstate 0

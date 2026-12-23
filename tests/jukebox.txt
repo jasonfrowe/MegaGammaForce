@@ -1,0 +1,18 @@
+# The jukebox: play, the last track, and on to the first when it ends.
+run 60
+poke first_stage 10
+tap z
+run 60
+expect gstate 6
+tap z
+run 200
+shot "{out}/jukebox.png"
+moves player+529 2 40
+tap left
+expect jukebox_track 23
+run 1480
+expect jukebox_track 0
+tap x
+run 60
+expect gstate 0
+expect lag_frames 0 0

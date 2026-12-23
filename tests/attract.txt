@@ -1,0 +1,12 @@
+# Left alone, the title shows the four tables and comes back; a button leaves them.
+run 700
+expect gstate 5
+shot "{out}/scores.png"
+run 1300
+expect gstate 0
+moves player+529 2 40
+run 560
+expect gstate 5
+tap z
+run 60
+expect gstate 0

@@ -1,0 +1,28 @@
+# A stage cleared leads to the next one's scene; stage 9 escaped, to stage 9 again without one.
+run 60
+tap z
+run 60
+tap enter
+run 100
+poke results_bonus 0 0
+poke all_clear 0
+poke gtimer 0 2
+poke gstate 2
+run 2
+tap z
+run 100
+expect gstate 4
+tap enter
+run 100
+expect gstate 1
+expect stage_num 1
+poke stage_num 8
+poke results_bonus 0 0
+poke all_clear 0
+poke gtimer 0 2
+poke gstate 2
+run 2
+tap z
+run 100
+expect gstate 1
+expect stage_num 8

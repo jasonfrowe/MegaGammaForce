@@ -1,0 +1,6 @@
+# A save file from 1.x: 250,000, and 340,000 in the rush. They go in EXPERT's table and the rush's, as YOU.
+save scores_1x.sav
+run 60
+expect hs_table 0 2 5 0 0 0 0 24 14 20 0 1 0 0 0 0 0 12 0 24
+expect hs_table+50 0 1 0 0 0 0 0 12 0 24
+expect hs_table+150 0 3 4 0 0 0 0 24 14 20 0 1 0 0 0 0 0 12 0 24

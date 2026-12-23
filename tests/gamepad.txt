@@ -1,0 +1,54 @@
+# An Xbox gamepad's buttons: the weapon each one fires, the swords, and Start.
+run 60
+pad 0 connect western sticks
+poke no_cutscenes 1
+run 30
+shot "{out}/title.png"
+tap pad:a
+run 200
+expect gstate 1
+pad 0 press a
+run 6
+expect pl_weapon 1
+pad 0 release a
+run 3
+pad 0 press b
+run 6
+expect pl_weapon 2
+pad 0 release b
+run 3
+pad 0 press r1
+run 6
+expect pl_weapon 4
+pad 0 release r1
+run 3
+pad 0 press x
+run 6
+expect pl_weapon 3
+pad 0 release x
+run 3
+pad 0 press y
+run 6
+expect pl_weapon 5
+pad 0 release y
+run 3
+pad 0 press l1
+run 6
+expect pl_weapon 6
+pad 0 release l1
+run 3
+pad 0 press r2
+run 4
+expect sword_active 1
+pad 0 release r2
+run 4
+expect sword_active 0
+expect hyper_timer 0
+poke sword_gauge 48
+run 2
+pad 0 press l2
+run 3
+pad 0 release l2
+moves hyper_timer 1 5
+tap pad:start
+expect paused 1

@@ -1,0 +1,167 @@
+# Flying into each enemy that flies loses a ship; ground units, and any while the ship flashes, do not.
+run 60
+poke no_cutscenes 1
+tap z
+run 180
+poke next_wave 99
+poke next_ground 99
+# dart
+poke pl_state 0
+poke pl_lives 3
+poke invuln 0
+poke pl_x 0x00 0x06
+poke pl_y 0x00 0x08
+poke e_x 0x00 0x06
+poke e_base 0x00 0x06
+poke e_y 0x00 0x08
+poke e_vx 0 0
+poke e_vy 0 0
+poke e_state 0
+poke e_param 0
+poke e_timer 0 0
+poke e_hp 50
+poke e_type 1
+run 2
+expect pl_lives 2
+poke e_type 0
+run 2
+# saucer
+poke pl_state 0
+poke pl_lives 3
+poke invuln 0
+poke pl_x 0x00 0x06
+poke pl_y 0x00 0x08
+poke e_x 0x00 0x06
+poke e_base 0x00 0x06
+poke e_y 0x00 0x08
+poke e_vx 0 0
+poke e_vy 0 0
+poke e_state 0
+poke e_param 0
+poke e_timer 0 0
+poke e_hp 50
+poke e_type 2
+run 2
+expect pl_lives 2
+poke e_type 0
+run 2
+# drone
+poke pl_state 0
+poke pl_lives 3
+poke invuln 0
+poke pl_x 0x00 0x06
+poke pl_y 0x00 0x08
+poke e_x 0x00 0x06
+poke e_base 0x00 0x06
+poke e_y 0x00 0x08
+poke e_vx 0 0
+poke e_vy 0 0
+poke e_state 0
+poke e_param 0
+poke e_timer 0 0
+poke e_hp 50
+poke e_type 3
+run 2
+expect pl_lives 2
+poke e_type 0
+run 2
+# gunship
+poke pl_state 0
+poke pl_lives 3
+poke invuln 0
+poke pl_x 0x00 0x06
+poke pl_y 0x00 0x08
+poke e_x 0x00 0x06
+poke e_base 0x00 0x06
+poke e_y 0x00 0x08
+poke e_vx 0 0
+poke e_vy 0 0
+poke e_state 0
+poke e_param 0
+poke e_timer 0 0
+poke e_hp 50
+poke e_type 4
+run 2
+expect pl_lives 2
+poke e_type 0
+run 2
+# wasp
+poke pl_state 0
+poke pl_lives 3
+poke invuln 0
+poke pl_x 0x00 0x06
+poke pl_y 0x00 0x08
+poke e_x 0x00 0x06
+poke e_base 0x00 0x06
+poke e_y 0x00 0x08
+poke e_vx 0 0
+poke e_vy 0 0
+poke e_state 0
+poke e_param 0
+poke e_timer 0 0
+poke e_hp 50
+poke e_type 7
+run 2
+expect pl_lives 2
+poke e_type 0
+run 2
+# turret
+poke pl_state 0
+poke pl_lives 3
+poke invuln 0
+poke pl_x 0x00 0x06
+poke pl_y 0x00 0x08
+poke e_x 0x00 0x06
+poke e_base 0x00 0x06
+poke e_y 0x00 0x08
+poke e_vx 0 0
+poke e_vy 0 0
+poke e_state 0
+poke e_param 0
+poke e_timer 0 0
+poke e_hp 50
+poke e_type 5
+run 2
+expect pl_lives 3
+poke e_type 0
+run 2
+# tank
+poke pl_state 0
+poke pl_lives 3
+poke invuln 0
+poke pl_x 0x00 0x06
+poke pl_y 0x00 0x08
+poke e_x 0x00 0x06
+poke e_base 0x00 0x06
+poke e_y 0x00 0x08
+poke e_vx 0 0
+poke e_vy 0 0
+poke e_state 0
+poke e_param 0
+poke e_timer 0 0
+poke e_hp 50
+poke e_type 6
+run 2
+expect pl_lives 3
+poke e_type 0
+run 2
+# a dart, flashing
+poke pl_state 0
+poke pl_lives 3
+poke invuln 60
+poke pl_x 0x00 0x06
+poke pl_y 0x00 0x08
+poke e_x 0x00 0x06
+poke e_base 0x00 0x06
+poke e_y 0x00 0x08
+poke e_vx 0 0
+poke e_vy 0 0
+poke e_state 0
+poke e_param 0
+poke e_timer 0 0
+poke e_hp 50
+poke e_type 1
+run 2
+expect pl_lives 3
+poke e_type 0
+run 2

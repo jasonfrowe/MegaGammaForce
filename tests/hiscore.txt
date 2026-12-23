@@ -1,0 +1,39 @@
+# A score goes in its table with initials (C, W, A), and is there after the power has been off.
+run 60
+poke no_cutscenes 1
+tap z
+run 120
+poke score_d 0 0 7 2 3 4 0
+poke pl_lives 0
+poke pl_state 1
+run 230
+tap z
+run 100
+expect gstate 5
+tap up
+run 3
+tap up
+run 3
+tap z
+run 5
+# holding down goes on: A, a space, Z, Y, X, W
+press down
+run 40
+release down
+run 2
+tap z
+run 5
+# back a letter, and on again
+tap x
+run 5
+tap z
+run 5
+tap right
+run 40
+shot "{out}/table.png"
+expect hs_table+50 0 1 0 0 0 0 0 12 0 24 0 0 8 0 0 0 0 13 0 19 0 0 7 2 3 4 0 2 22 0
+sys stop
+load "{rom}"
+run 90
+expect hs_table+70 0 0 7 2 3 4 0 2 22 0
+expect hs_table+80 0 0 6 0 0 0 0 4 3 2

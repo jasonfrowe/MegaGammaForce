@@ -1,0 +1,15 @@
+# The first scene, page by page, then stage 1.
+run 60
+tap z
+run 40
+repeat 6
+expect gstate 4
+run 330
+shot "{out}/page.png"
+tap z
+run 30
+end
+run 60
+expect gstate 1
+expect stage_num 0
+expect lag_frames 0 0

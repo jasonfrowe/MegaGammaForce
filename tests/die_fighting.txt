@@ -1,0 +1,31 @@
+# Losing the last ship in the middle of a boss fight: does the title still work?
+stages 1-9
+run 60
+poke no_cutscenes 1
+poke first_stage {stage}
+tap z
+run 100
+goto_boss
+alive 30
+expect stage_phase 3
+shot "{out}/boss.png"
+poke score_d 0 0 0 0 0 0 0
+poke pl_lives 0
+poke pl_state 1
+run 230
+# game over, the high scores, the title
+expect gstate 3
+tap z
+run 80
+expect gstate 5
+tap z
+run 60
+expect gstate 0
+# its controls and its music
+poke first_stage 3
+tap right
+expect first_stage 4
+moves player+529 2 40
+tap z
+run 30
+expect gstate 1
