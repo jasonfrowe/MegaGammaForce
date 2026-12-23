@@ -267,6 +267,9 @@ void overlay_load(char which)
 {
     extern uint8_t __ovl_start[], __ovl_end[];
     static char name[] = "ROM:code0.bin";
+    /* A boss the ship died to is still about, and is cleared away by code and
+     * tables of its own (boss_def_t's finish): now, while they are here. */
+    boss_reset();
     name[8] = which;
     int fd = open(name, O_RDONLY);
     if (fd < 0)
