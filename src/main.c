@@ -353,6 +353,9 @@ int main(void)
         frame_loaded = false;
         vs = now;
 
+        /* The scroll before anything else: the sprites take until the display
+         * is some 30 lines down, and the ground would tear there. */
+        bg_commit_scroll();
         spr_commit();
         bg_commit();
         music_update();

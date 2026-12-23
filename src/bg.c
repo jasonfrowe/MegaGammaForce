@@ -33,6 +33,8 @@ static uint16_t sky_frac;
 static uint16_t sky_map, sky_clear, sky_fine;
 
 static bool layer_dirty;
+static bool layer_moved; /* by bg_layer_move(), to layer_xy */
+static int16_t layer_xy[2];
 
 static uint8_t cycle_timer;
 static uint8_t cycle_phase;
@@ -368,24 +370,33 @@ void bg_layer_show(uint16_t map, uint8_t w, uint8_t h, uint16_t tiles)
 
 void bg_layer_move(int16_t gx, int16_t gy)
 {
-    xram0_poke16(XRAM_LAYER_CONFIG + offsetof(mode2_config_t, x_pos_px), (uint16_t)(PF_X + gx));
-    xram0_poke16(XRAM_LAYER_CONFIG + offsetof(mode2_config_t, y_pos_px), (uint16_t)gy);
+    layer_xy[0] = PF_X + gx;
+    layer_xy[1] = gy;
+    layer_moved = true;
 }
 
 void bg_layer_hide(void)
 {
     sky_on = bg_hazard = false;
-    layer_dirty = false;
+    layer_dirty = layer_moved = false;
     xram0_poke16(XRAM_LAYER_CONFIG + offsetof(mode2_config_t, y_pos_px), LAYER_OFF_Y);
 }
 
-void bg_commit(void)
+void bg_commit_scroll(void)
 {
     xram0_poke16(XRAM_BG_CONFIG + offsetof(mode2_config_t, y_pos_px), (uint16_t)(-view_top));
     if (layer_dirty && sky_on) {
         layer_dirty = false;
         xram0_poke16(XRAM_LAYER_CONFIG + offsetof(mode2_config_t, y_pos_px), (uint16_t)(-sky_top));
     }
+    if (layer_moved) {
+        layer_moved = false;
+        xram0_write(XRAM_LAYER_CONFIG + offsetof(mode2_config_t, x_pos_px), layer_xy, sizeof(layer_xy));
+    }
+}
+
+void bg_commit(void)
+{
     if (fade_dirty) {
         fade_dirty = false;
         RIA.addr0 = PAL_ADDR(PAL_TILES) + stage->fade_first * 2;

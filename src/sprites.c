@@ -43,7 +43,7 @@ void spr_ground_count(uint8_t n)
 
 void spr_commit(void)
 {
+    xram0_write(XRAM_GSPR, gspr, sizeof(gspr)); /* first, to keep up with the ground */
     xram0_write(XRAM_SPR, spr, sizeof(spr));
-    xram0_write(XRAM_GSPR, gspr, sizeof(gspr));
     xram0_write(XRAM_HSPR, hspr, sizeof(hspr));
 }
