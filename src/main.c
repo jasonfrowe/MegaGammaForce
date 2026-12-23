@@ -137,6 +137,19 @@ static void title_stage(void)
     score_hud_hiscore();
 }
 
+/* The controls: the gamepad's, by its Xbox names, while there is one. */
+static void title_controls(bool pad)
+{
+    static const char *const text[2][4] = {
+        {"Z VULCAN  X HOMING", "C SPREAD  SPACE SWORD", "Z+X+C HYPER SWORD", "COMBINE Z X C FOR MORE"},
+        {"A VULCAN  B HOMING", "RB SPREAD  RT SWORD", "LT HYPER SWORD", "X Y LB COMBINE GUNS"},
+    };
+    for (uint8_t i = 0; i < 4; i++) {
+        hud_clear_row(23 + i);
+        hud_center(23 + i, text[pad][i], HC_GRAY);
+    }
+}
+
 static void enter_title(void)
 {
     gstate = GS_TITLE;
@@ -158,10 +171,6 @@ static void enter_title(void)
     hud_center(13, "THE GAMMA CORE RISES.", HC_GRAY);
     hud_center(14, "ONE SHIP. NO RETREAT.", HC_GRAY);
     title_stage();
-    hud_center(23, "Z VULCAN  X HOMING", HC_GRAY);
-    hud_center(24, "C SPREAD  SPACE SWORD", HC_GRAY);
-    hud_center(25, "Z+X+C HYPER SWORD", HC_GRAY);
-    hud_center(26, "COMBINE Z X C FOR MORE", HC_GRAY);
     music_play("ROM:Title.vgm");
 }
 
@@ -366,6 +375,8 @@ int main(void)
         switch (gstate) {
         case GS_TITLE:
             bg_update();
+            if ((gtimer & 15) == 0) /* one may be plugged in at any time */
+                title_controls(xram0_peek8(XRAM_GAMEPAD) & GAMEPAD_FEAT_CONNECTED);
             gtimer++;
             hud_center(19, (gtimer & 32) ? "PRESS START" : "           ", HC_YELLOW);
             if (in_pressed & (IN_LEFT | IN_RIGHT)) {

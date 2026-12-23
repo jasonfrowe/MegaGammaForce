@@ -18,21 +18,22 @@ frames: 120
 
 ### Controls
 
-A, B and C are the three guns. Hold two at once to combine them, or use
-the combination's own button.
+There are three guns. Hold two at once to combine them, or use the
+combination's own button. The gamepad's buttons are named as on an Xbox
+controller.
 
 | Action | Keyboard | Gamepad |
 |---|---|---|
 | Move | Arrows or WASD | D-pad or left stick |
-| **A** Vulcan | Z or J | A |
-| **B** Homing | X or K | B |
-| **C** Spread | C or L | C or R1 |
-| **A+B** Homing Plasma | V (or Z+X) | X (or A+B) |
-| **A+C** Wide Shot | Z+C | Y (or A+C/R1) |
-| **B+C** Homing Missiles | B (or X+C) | Z or L1 (or B+C/R1) |
-| Radiant Sword | Space | R2 |
-| Hyper Sword | Z+X+C | L2 |
-| Start / pause | Enter or P | Start |
+| **Vulcan** | Z or J | A |
+| **Homing** | X or K | B |
+| **Spread** | C or L | RB |
+| Vulcan + Homing: **Homing Plasma** | V (or Z+X) | X (or A+B) |
+| Vulcan + Spread: **Wide Shot** | Z+C | Y (or A+RB) |
+| Homing + Spread: **Homing Missiles** | B (or X+C) | LB (or B+RB) |
+| **Radiant Sword** | Space | RT |
+| **Hyper Sword** | Z+X+C | LT |
+| Start / pause | Enter or P | Menu or View |
 
 The ship slows down while it fires, and slows further with the sword out.
 Holding all three guns fires the Vulcan; on the keyboard, pressing Z+X+C
@@ -132,7 +133,8 @@ rush has none, nor has a stage 9 you have to play again.
 ### High scores
 
 Each difficulty and the boss rush has a table of the five best, saved with
-three initials: up and down choose a letter, Z the next, X goes back. They show
+three initials: up and down choose a letter, A (Z on the
+keyboard) goes to the next, B (X) back. They show
 after a game, and on the title when nobody plays. A high score saved by an
 older version is kept, as YOU.
 
@@ -154,7 +156,8 @@ On the title screen, left and right choose the stage a game starts on,
 or, past stage 9, the **BOSS RUSH**: all nine bosses in order, each over
 its own stage, with the results between them and no waves. The boss rush keeps its own high scores
 (RUSH HI). After it comes the **JUKEBOX**: all 24 tracks, with a meter for each
-voice. Left and right change the track, Z plays or stops it, X goes back.
+voice. Left and right change the track, A (Z on the keyboard)
+plays or stops it, B (X) goes back.
 Score, lives and the chain carry from one stage to the next. Clearing
 the last stage ends the game, once GAMMA PRIME is destroyed.
 

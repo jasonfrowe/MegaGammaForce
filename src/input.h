@@ -7,17 +7,20 @@
  * Controls. A, B and C are the three guns; holding two of them combines
  * them. Every combination also has a button of its own.
  *
- *                   Keyboard        Gamepad
+ *                   Keyboard        Gamepad (Xbox names)
  * Move              WASD / arrows   d-pad / left stick
  * A   Vulcan        Z or J          A
  * B   Homing        X or K          B
- * C   Spread        C or L          C or R1
+ * C   Spread        C or L          RB
  * A+B Homing Plasma V               X
  * A+C Wide Shot     (Z+C)           Y
- * B+C Homing Missile B              Z or L1
- * Radiant Sword     Space           R2
- * Hyper Sword       Z+X+C           L2
- * Start / pause     Enter / P       Start
+ * B+C Homing Missile B              LB
+ * Radiant Sword     Space           RT
+ * Hyper Sword       Z+X+C           LT
+ * Start / pause     Enter / P       Menu (Start) or View
+ *
+ * An Xbox pad has no C or Z of its own: its paddles, or a six-button pad's
+ * C and Z, do what RB and LB do.
  */
 
 #define IN_UP 0x0001

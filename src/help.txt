@@ -1,17 +1,17 @@
 MEGA GAMMA FORCE
 A Radiant Silvergun-style shooter for the Picocomputer 6502.
 
-                 Keyboard       Gamepad
+                 Keyboard       Gamepad (Xbox names)
 Move             Arrows / WASD  d-pad / left stick
-A Vulcan         Z or J         A
-B Homing         X or K         B
-C Spread         C or L         C or R1
-A+B Plasma       V              X
-A+C Wide Shot    Z+C            Y
-B+C Missiles     B              Z or L1
-Radiant Sword    Space          R2
-Hyper Sword      Z+X+C          L2
-Start / pause    Enter / P      Start
+Vulcan           Z or J         A
+Homing           X or K         B
+Spread           C or L         RB
+Homing Plasma    V  (Z+X)       X  (A+B)
+Wide Shot        Z+C            Y  (A+RB)
+Homing Missiles  B  (X+C)       LB (B+RB)
+Radiant Sword    Space          RT
+Hyper Sword      Z+X+C          LT
+Start / pause    Enter / P      Menu / View
 
 The sword absorbs pink bullets and charges the Hyper Sword.
 Destroy three enemies of one color in a row to build the chain;

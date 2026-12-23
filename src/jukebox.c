@@ -89,8 +89,8 @@ __attribute__((noinline)) void jukebox_start(void)
 static void draw(void)
 {
     static const char names[VOICES][6] = {"LEAD", "ARP", "BASS", "PAD", "DRUMS", "HATS"};
-    static const char help1[] = "LEFT, RIGHT: TRACK   Z: PLAY OR STOP";
-    static const char help2[] = "X: BACK TO THE TITLE";
+    static const char help1[] = "LEFT, RIGHT: TRACK   A/Z: PLAY OR STOP";
+    static const char help2[] = "B/X: BACK TO THE TITLE";
     for (uint8_t v = 0; v < VOICES; v++)
         scr_text(1, BAR_ROW + v, names[v], HC_GRAY);
     scr_center(27, help1, HC_GRAY);

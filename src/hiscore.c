@@ -244,7 +244,7 @@ static bool initials(void)
 __attribute__((noinline)) bool hiscore_update(void)
 {
     static const char t_new[] = "NEW HIGH SCORE!";
-    static const char t_help[] = "UP, DOWN: LETTER   Z: NEXT   X: BACK";
+    static const char t_help[] = "UP, DOWN: LETTER  A/Z: NEXT  B/X: BACK";
     static const char t_top[] = "THE GAMMA FORCE // TOP PILOTS";
     uint8_t s = scr_update();
     if (s == SCR_OFF)
