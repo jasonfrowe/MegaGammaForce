@@ -84,6 +84,39 @@ typedef struct
     gamepad_player_t player[GAMEPAD_PLAYERS];
 } gamepad_t; /* layout */
 
+/* RIA PSG */
+
+#define PSG_CHANNELS 8
+
+#define PSG_WAVE_SINE 0x00
+#define PSG_WAVE_SQUARE 0x10
+#define PSG_WAVE_SAWTOOTH 0x20
+#define PSG_WAVE_TRIANGLE 0x30
+#define PSG_WAVE_NOISE 0x40
+
+#define PSG_GATE 0x01
+
+#define PSG_FREQ_HZ(hz) ((hz) * 3u)
+#define PSG_PAN(pan) ((uint8_t)((pan) * 2))
+
+#define xreg_ria_psg(...) xreg(0x0, 0x1, 0x00, __VA_ARGS__)
+
+typedef struct
+{
+    uint16_t freq;
+    uint8_t duty;
+    uint8_t attack;
+    uint8_t decay;
+    uint8_t release_wave;
+    uint8_t pan_gate;
+    uint8_t reserved;
+} psg_channel_t;
+
+typedef struct
+{
+    psg_channel_t channel[PSG_CHANNELS];
+} psg_t; /* layout */
+
 /* RIA OPL2 */
 
 #define xreg_ria_opl(...) xreg(0, 1, 1, __VA_ARGS__)
@@ -254,7 +287,8 @@ typedef struct
 #define HUD_COLS 40
 #define HUD_ROWS 30
 
-#define SFX_DATA_MAX 4096
+#define SFX_DATA_MAX 1024 /* the sound effects' PSG streams */
+#define PCM_BUFFER 1024   /* samples, on their way from the ROM */
 
 typedef struct
 {
@@ -266,6 +300,7 @@ typedef struct
     /* First, so the OPL2 registers start on a page boundary. */
     opl_t opl;
 
+    psg_t psg;
     keyboard_t keyboard;
     gamepad_t gamepad;
     mode2_config_t bg_config;    /* plane 0 fill: the ground */
@@ -302,6 +337,7 @@ typedef struct
     uint8_t img_warn_a[WARN_A_FRAMES][WARN_A_FRAME_BYTES];
     uint8_t img_warn_b[WARN_B_FRAMES][WARN_B_FRAME_BYTES];
     uint8_t sfx_data[SFX_DATA_MAX];
+    uint8_t pcm[PCM_BUFFER];
     /* XRAM_BANK, the rest of XRAM, follows: the current stage's script,
      * ground and sky, then XRAM_BOSS, its boss, each loaded from the ROM
      * (see stage.c). */
@@ -310,6 +346,7 @@ typedef struct
 #define XRAM_OPL offsetof(xram_layout_t, opl)
 _Static_assert((XRAM_OPL & 0xFF) == 0, "The OPL2 registers must start on a page boundary.");
 
+#define XRAM_PSG offsetof(xram_layout_t, psg)
 #define XRAM_KEYBOARD offsetof(xram_layout_t, keyboard)
 #define XRAM_GAMEPAD offsetof(xram_layout_t, gamepad)
 #define XRAM_BG_CONFIG offsetof(xram_layout_t, bg_config)
@@ -343,6 +380,7 @@ _Static_assert((XRAM_OPL & 0xFF) == 0, "The OPL2 registers must start on a page 
 #define XRAM_IMG_WARN_A offsetof(xram_layout_t, img_warn_a)
 #define XRAM_IMG_WARN_B offsetof(xram_layout_t, img_warn_b)
 #define XRAM_SFX_DATA offsetof(xram_layout_t, sfx_data)
+#define XRAM_PCM offsetof(xram_layout_t, pcm)
 #define XRAM_BANK sizeof(xram_layout_t)
 #define XRAM_BOSS (XRAM_BANK + STAGE_BANK_MAX)
 /* The top page of XRAM is left free. */

@@ -163,7 +163,7 @@ static bool phases(void)
         part_shut[BP_NODE_L] = part_shut[BP_NODE_R] = false;
         for (uint8_t i = BP_PRISM0; i <= BP_PRISM2; i++)
             boss_regrow(i);
-        sfx_enemy(SFX_WARNING, SFX_PRI_TOP);
+        sfx_play(SFX_WARNING, SFX_PRI_TOP);
         if (live)
             stage_message("IT SEALS AGAIN", "BREAK THE OTHER NODE", 150);
         break;

@@ -216,7 +216,7 @@ static void enter_results(void)
     /* Victory music for a destroyed boss; the jingle alone when it got away. */
     if (boss_escaped) {
         music_stop();
-        sfx_player(SFX_CLEAR, SFX_PRI_TOP);
+        sfx_play(SFX_CLEAR, SFX_PRI_TOP);
     } else {
         music_play_once("ROM:Victory.vgm");
     }
@@ -314,11 +314,11 @@ int main(void)
                 /* The stages, then the boss rush. */
                 first_stage = (uint8_t)((first_stage + (in_pressed & IN_LEFT ? STAGE_COUNT : 1)) % (STAGE_COUNT + 1));
                 title_stage();
-                sfx_player(SFX_LOCK, SFX_PRI_EVENT);
+                sfx_play(SFX_LOCK, SFX_PRI_EVENT);
             } else if (in_pressed & (IN_UP | IN_DOWN)) {
                 difficulty = (uint8_t)((difficulty + (in_pressed & IN_UP ? DIFF_COUNT - 1 : 1)) % DIFF_COUNT);
                 title_stage();
-                sfx_player(SFX_LOCK, SFX_PRI_EVENT);
+                sfx_play(SFX_LOCK, SFX_PRI_EVENT);
             } else if (in_pressed & (IN_START | IN_FIRE)) {
                 enter_play();
             }
@@ -352,7 +352,7 @@ int main(void)
                     hud_center(13, "THE SUN BURNS CLEAN.", HC_GRAY);
                     hud_center(17, "FINAL SCORE", HC_CYAN);
                     hud_digits(16, 19, score_d, SCORE_DIGITS, HC_YELLOW);
-                    sfx_player(SFX_CLEAR, SFX_PRI_TOP);
+                    sfx_play(SFX_CLEAR, SFX_PRI_TOP);
                 } else if (gtimer > 0x8000 + 120) {
                     enter_title();
                 }

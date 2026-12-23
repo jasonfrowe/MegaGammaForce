@@ -4,51 +4,67 @@
 
 enum
 {
+    /* On the PSG. */
     SFX_VULCAN,
     SFX_HOMING,
     SFX_SPREAD,
     SFX_PLASMA,
     SFX_SWORD,
-    SFX_HYPER,
-    SFX_PLAYER_DIE,
     SFX_CHAIN,
-    SFX_ABSORB,
     SFX_CLEAR,
     SFX_LOCK,
     SFX_EXTEND,
     SFX_LEVELUP,
+    SFX_ARMOR,
     SFX_ENEMY_FIRE,
-    SFX_EXPLODE,
-    SFX_BIG_EXPLODE,
-    SFX_WARNING,
     SFX_BOSS_HIT,
+    SFX_WARNING,
     SFX_HISS,
+    SFX_EXPLODE,
+    /* Samples, in the order of pcm.bin (CMakeLists.txt). */
+    SFX_PCM,
+    SFX_HYPER = SFX_PCM,
+    SFX_PLAYER_DIE,
+    SFX_BIG_EXPLODE,
+    SFX_BOSS_DIE,
     SFX_COUNT,
 };
 
-#define SFX_BLOB_SIZE 4054
+#define SFX_BLOB_SIZE 809
 
-#ifdef SFX_OFFSETS
-static const uint16_t sfx_offsets[SFX_COUNT] = {
-    0, /* VULCAN */
-    97, /* HOMING */
-    212, /* SPREAD */
-    327, /* PLASMA */
-    409, /* SWORD */
-    584, /* HYPER */
-    951, /* PLAYER_DIE */
-    1390, /* CHAIN */
-    1484, /* ABSORB */
-    1563, /* CLEAR */
-    2080, /* LOCK */
-    2141, /* EXTEND */
-    2514, /* LEVELUP */
-    2620, /* ENEMY_FIRE */
-    2726, /* EXPLODE */
-    2973, /* BIG_EXPLODE */
-    3421, /* WARNING */
-    3842, /* BOSS_HIT */
-    3912, /* HISS */
+/* Two PSG voices each. */
+enum
+{
+    LANE_GUN,
+    LANE_CHIME,
+    LANE_ENEMY,
+    LANE_BOOM,
+    LANE_COUNT,
+};
+
+#ifdef SFX_TABLES
+#define SFX_NO_VOICE 0xFFFF
+static const struct
+{
+    uint8_t lane;
+    uint16_t voice[2]; /* offsets in the blob */
+} sfx_table[SFX_PCM] = {
+    {LANE_GUN, {0, SFX_NO_VOICE}}, /* VULCAN */
+    {LANE_GUN, {11, 22}}, /* HOMING */
+    {LANE_GUN, {33, 44}}, /* SPREAD */
+    {LANE_GUN, {55, 86}}, /* PLASMA */
+    {LANE_GUN, {97, 118}}, /* SWORD */
+    {LANE_CHIME, {129, 170}}, /* CHAIN */
+    {LANE_CHIME, {211, 282}}, /* CLEAR */
+    {LANE_CHIME, {353, SFX_NO_VOICE}}, /* LOCK */
+    {LANE_CHIME, {374, 445}}, /* EXTEND */
+    {LANE_CHIME, {516, 567}}, /* LEVELUP */
+    {LANE_CHIME, {618, 629}}, /* ARMOR */
+    {LANE_ENEMY, {640, SFX_NO_VOICE}}, /* ENEMY_FIRE */
+    {LANE_ENEMY, {651, 662}}, /* BOSS_HIT */
+    {LANE_ENEMY, {673, 714}}, /* WARNING */
+    {LANE_ENEMY, {755, 766}}, /* HISS */
+    {LANE_BOOM, {777, 798}}, /* EXPLODE */
 };
 #endif
 

@@ -149,7 +149,7 @@ static void bay(uint8_t b)
     else if ((c == 144 || c == 156) && pl_state == PL_ALIVE) {
         int8_t slot = enemy_spawn(ET_DART, b ? COL_BLUE : COL_RED, part_px[i], part_py[i], 0);
         (void)slot;
-        sfx_enemy(SFX_ENEMY_FIRE, SFX_PRI_EVENT);
+        sfx_play(SFX_ENEMY_FIRE, SFX_PRI_EVENT);
     } else if (c == 226) {
         bay_tiles(b, false);
         bay_t[b] = 0;
@@ -186,7 +186,7 @@ static void attack(void)
         uint8_t a = boss_aim(i);
         if (shoot && part_py[i] > 0 && part_py[i] < PF_H && room(4)) {
             bullet_fan(part_px[i] + (COS8(a) >> 3), part_py[i] + (SIN8(a) >> 3), a, 24, BK_BLUE_BIG, 4, 14);
-            sfx_enemy(SFX_ENEMY_FIRE, SFX_PRI_EVENT);
+            sfx_play(SFX_ENEMY_FIRE, SFX_PRI_EVENT);
         }
     }
     /* Bridge: wide pink sprays, there for the sword. */

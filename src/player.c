@@ -113,7 +113,7 @@ static void missiles(void)
             lock_ref[lock_n] = tgt_ref[i];
             lock_timer[lock_n] = (uint8_t)(LOCK_DELAY - wp_level[WP_MISSILE]);
             lock_n++;
-            sfx_player(SFX_LOCK, SFX_PRI_FIRE);
+            sfx_play(SFX_LOCK, SFX_PRI_FIRE);
         }
     }
 
@@ -123,7 +123,7 @@ static void missiles(void)
             lock_side ^= 1;
             shot_missile((uint8_t)(pl_bx + (lock_side ? 8 : -8)), pl_by, lock_side ? ANG_UP + 48 : ANG_UP - 48,
                          lock_ref[k]);
-            sfx_player(SFX_HOMING, SFX_PRI_FIRE);
+            sfx_play(SFX_HOMING, SFX_PRI_FIRE);
         }
     }
 
@@ -234,13 +234,13 @@ void player_hit(void)
         player_paint(false);
         invuln = 90;
         fx_explode(pl_x >> 4, pl_y >> 4, 0);
-        sfx_player(SFX_BOSS_HIT, SFX_PRI_TOP);
+        sfx_play(SFX_ARMOR, SFX_PRI_TOP);
         return;
     }
     fx_explode(pl_x >> 4, pl_y >> 4, 1);
     fx_explode((pl_x >> 4) - 6, (pl_y >> 4) + 4, 0);
     fx_explode((pl_x >> 4) + 6, (pl_y >> 4) - 4, 0);
-    sfx_player(SFX_PLAYER_DIE, SFX_PRI_TOP);
+    sfx_play(SFX_PLAYER_DIE, SFX_PRI_TOP);
     pl_state = PL_DEAD;
     dead_timer = 90;
     if (pl_lives)
@@ -284,7 +284,7 @@ static void fire(uint8_t w)
              * one bolt in four comes a frame sooner, at LV3 one in two. */
             static uint8_t bolt;
             fire_cd = (++bolt & 3) < wp_level[w] ? 3 : 4;
-            sfx_player(SFX_VULCAN, SFX_PRI_FIRE);
+            sfx_play(SFX_VULCAN, SFX_PRI_FIRE);
         }
         break;
     case WP_MISSILE:
@@ -300,7 +300,7 @@ static void fire(uint8_t w)
             else
                 shot_fire(SK_HOMING, (uint8_t)(pl_bx + 10), pl_by, ANG_UP + 40, 60);
             fire_cd = cd(w, 8);
-            sfx_player(SFX_HOMING, SFX_PRI_FIRE);
+            sfx_play(SFX_HOMING, SFX_PRI_FIRE);
         }
         break;
     case WP_SPREAD:
@@ -310,7 +310,7 @@ static void fire(uint8_t w)
             for (int8_t a = -24; a <= 24; a += step)
                 shot_fire(SK_SPREAD, nx, ny, (uint8_t)(ANG_UP + a), 88);
             fire_cd = wp_level[w] ? 9 : 10;
-            sfx_player(SFX_SPREAD, SFX_PRI_FIRE);
+            sfx_play(SFX_SPREAD, SFX_PRI_FIRE);
         }
         break;
     case WP_WIDE:
@@ -321,7 +321,7 @@ static void fire(uint8_t w)
             shot_fire(SK_BACK, (uint8_t)(pl_bx - 8), pl_by, 128 + 12, 80);
             shot_fire(SK_BACK, (uint8_t)(pl_bx + 8), pl_by, (uint8_t)(0 - 12), 80);
             fire_cd = cd(w, 8);
-            sfx_player(SFX_SPREAD, SFX_PRI_FIRE);
+            sfx_play(SFX_SPREAD, SFX_PRI_FIRE);
         }
         break;
     case WP_PLASMA: {
@@ -341,7 +341,7 @@ static void fire(uint8_t w)
                 hit_weapon = WP_PLASMA;
                 tgt_damage((uint8_t)t, 1);
                 fire_cd = cd(w, 8);
-                sfx_player(SFX_PLASMA, SFX_PRI_FIRE);
+                sfx_play(SFX_PLASMA, SFX_PRI_FIRE);
             }
         } else {
             for (uint8_t k = 1; k <= 3; k++)
@@ -411,7 +411,7 @@ static void update_sword(uint8_t w, int16_t sx, int16_t sy)
             fire_cd = sword_cd[wp_level[WP_SWORD]];
         }
         if ((sword_tick & 15) == 0)
-            sfx_player(SFX_SWORD, SFX_PRI_FIRE);
+            sfx_play(SFX_SWORD, SFX_PRI_FIRE);
     }
 }
 
@@ -434,7 +434,7 @@ void weapon_xp(uint8_t xp)
         hud_clear_row(LEVEL_ROW);
         hud_center(LEVEL_ROW, msg, HC_GREEN);
         level_timer = 90;
-        sfx_player(SFX_LEVELUP, SFX_PRI_EVENT);
+        sfx_play(SFX_LEVELUP, SFX_PRI_EVENT);
     }
 }
 
@@ -453,7 +453,7 @@ static void extends(void)
     hud_clear_row(EXTEND_ROW);
     hud_text(16, EXTEND_ROW, "EXTEND!", HC_YELLOW, HC_CLEAR);
     extend_timer = 120;
-    sfx_player(SFX_EXTEND, SFX_PRI_TOP);
+    sfx_play(SFX_EXTEND, SFX_PRI_TOP);
 }
 
 void player_update(bool controls)
@@ -480,7 +480,7 @@ void player_update(bool controls)
         sword_gauge = 0;
         uint8_t n = bullets_cancel_all();
         score_add((uint16_t)n * 20);
-        sfx_player(SFX_HYPER, SFX_PRI_TOP);
+        sfx_play(SFX_HYPER, SFX_PRI_TOP);
     }
     if (hyper_timer)
         hyper_timer--;

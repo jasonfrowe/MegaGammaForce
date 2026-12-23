@@ -315,6 +315,7 @@ The build packs static graphics and audio assets directly from `images/` and
 |---|---|
 | `tools/png2bin.py` | Run by the build: converts indexed 16-color PNG sprite and tile sheets (`images/*.png`) into 4bpp VGA data |
 | `tools/mkbank.py` | Run by the build: packs `images/stage<N>/{stage,boss}.json` and their PNGs/binaries into `ROM:stage<N>.bin` and `ROM:boss<N>.bin` |
+| `tools/mkpcm.py` | Run by the build: packs the sampled sound effects, `music/pcm/*.wav`, into `ROM:pcm.bin` |
 | `tools/export_vgm.py` | Exports hand-edited Furnace projects (`music/fur_levels/*.fur`) to `music/*.vgm` with Furnace's headless exporter |
 
 The PNG sheets in `images/*.png` and `images/stage<N>/*.png` are indexed
@@ -323,7 +324,18 @@ Edit and save one, rebuild, and your change is in the game; a sheet must
 keep its frame size and frame count.
 
 The OPL2 music tracks in `music/*.vgm` are streamed from the ROM while
-playing, and `music/sfx.bin` holds the OPL2 sound effects loaded into XRAM.
+playing.
+
+Sound effects play on the PSG, from streams in XRAM (`music/sfx.bin`), and the
+big moments are samples on the PCM device: the Hyper Sword, losing the ship, a
+big explosion, and a boss going up. The PSG's eight channels are four pairs, for
+guns, chimes, enemies and explosions, so they don't cut each other off. The
+samples stream from the ROM through 1 KB of XRAM (`src/sfx.c`). To change one,
+replace its WAV in `music/pcm/` (22050 Hz, mono, 16-bit, up to 2.9 seconds)
+and rebuild. The WAVs in `music/sfx/` are only for listening to the PSG
+effects; the game doesn't use them. The OPL2, the PSG and PCM together need
+firmware 0.43 or later.
+
 Editable [Furnace](https://github.com/tildearrow/furnace) tracker projects
 live in `music/fur_levels/*.fur`, one per track (`Stage1.fur` becomes
 `music/Stage1.vgm`). To remaster a track in Furnace and export to VGM:
@@ -334,8 +346,8 @@ python3 tools/export_vgm.py Boss Title   # or just these
 cmake --build --preset llvm-mos/Release
 ```
 
-Exported VGMs must be plain OPL2 (YM3812) on channels 1-7; channels 8-9 are
-reserved for sound effects.
+Exported VGMs must be plain OPL2 (YM3812) on its nine channels. The
+tracks so far use 1-7: 8 and 9 used to be for sound effects, and are free.
 
 ### Testing in the emulator
 

@@ -45,7 +45,7 @@ static void launch(void)
     wait = WAIT;
     rx = pl_x >> 4; /* the ship keeps 10 pixels off the sides */
     ry = Q4(PF_H - NOSE);
-    sfx_enemy(SFX_HISS, SFX_PRI_EVENT);
+    sfx_play(SFX_HISS, SFX_PRI_EVENT);
 }
 
 void rockets_update(void)

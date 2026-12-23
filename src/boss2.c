@@ -98,7 +98,7 @@ static void attack(void)
         if (c == 0) {
             sweep_t = 48;
             sweep_dir = (int8_t)-sweep_dir;
-            sfx_enemy(SFX_ENEMY_FIRE, SFX_PRI_EVENT);
+            sfx_play(SFX_ENEMY_FIRE, SFX_PRI_EVENT);
         }
         if (sweep_t) {
             sweep_t--;

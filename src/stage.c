@@ -296,6 +296,7 @@ void stage_load(uint8_t n)
     /* The HUD is in front of every plane, so a black playfield hides
      * the tiles and sprites while their data is replaced. */
     curtain();
+    sfx_stop_pcm();
     /* The boss file always comes fresh: a tile boss cratered its map. */
     boss_bank_load(n);
     frame_loaded = true;
@@ -339,7 +340,7 @@ void stage_chain_popup(uint16_t bonus)
     hud_text(11, 20, "CHAIN", HC_CYAN, HC_CLEAR);
     hud_u16(17, 20, bonus, 5, HC_YELLOW, HC_CLEAR);
     popup_timer = 70;
-    sfx_player(SFX_CHAIN, SFX_PRI_EVENT);
+    sfx_play(SFX_CHAIN, SFX_PRI_EVENT);
 }
 
 /* "STAGE 2" in big gold letters across the playfield, doubled. */
@@ -439,7 +440,7 @@ static void warn(const char *text)
     music_stop();
     stage_message(0, text, 200);
     warning_banner(true);
-    sfx_enemy(SFX_WARNING, SFX_PRI_TOP);
+    sfx_play(SFX_WARNING, SFX_PRI_TOP);
 }
 
 static void begin_boss(void)
@@ -491,7 +492,7 @@ void stage_update(uint8_t scroll)
     case SP_WARNING:
         run_groups();
         if (phase_timer == 100)
-            sfx_enemy(SFX_WARNING, SFX_PRI_TOP);
+            sfx_play(SFX_WARNING, SFX_PRI_TOP);
         if ((phase_timer & 15) == 0)
             warning_banner(!(phase_timer & 16));
         if (phase_timer > 200) {

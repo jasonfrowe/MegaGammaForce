@@ -131,10 +131,10 @@ static void destroy(uint8_t i)
         fx_explode(gx, gy, 1);
         fx_explode(gx - 10, gy - 8, 0);
         fx_explode(gx + 10, gy + 6, 0);
-        sfx_enemy(SFX_BIG_EXPLODE, SFX_PRI_DESTROY);
+        sfx_play(SFX_BIG_EXPLODE, SFX_PRI_DESTROY);
     } else {
         fx_explode(gx, gy, e_type[i] == ET_DRONE);
-        sfx_enemy(SFX_EXPLODE, SFX_PRI_DESTROY);
+        sfx_play(SFX_EXPLODE, SFX_PRI_DESTROY);
     }
     score_add(t->score);
     weapon_xp((uint8_t)(1 + (t->hp >> 2)));
@@ -326,7 +326,7 @@ static void think(uint8_t i)
                 uint8_t base = (uint8_t)(t == 20 ? 0 : 16);
                 uint8_t kind = t == 20 ? BK_BLUE : BK_PINK;
                 bullet_volley(gx, gy, base, 26, kind, kind, 8, 32);
-                sfx_enemy(SFX_ENEMY_FIRE, SFX_PRI_FIRE);
+                sfx_play(SFX_ENEMY_FIRE, SFX_PRI_FIRE);
             }
             if (t > 120) {
                 e_state[i] = 2;
@@ -362,7 +362,7 @@ static void think(uint8_t i)
         e_aim[i] = (uint8_t)(((uint8_t)(a - ANG_DOWN + 16)) >> 5);
         if ((uint8_t)(t + i * 13) % 80 == 0 && on_screen(i) && alive) {
             bullet_fire(gx + (COS8(a) >> 4), gy + (SIN8(a) >> 4), a, 28, BK_BLUE);
-            sfx_enemy(SFX_ENEMY_FIRE, SFX_PRI_FIRE);
+            sfx_play(SFX_ENEMY_FIRE, SFX_PRI_FIRE);
         }
         break;
     }
@@ -374,7 +374,7 @@ static void think(uint8_t i)
         e_aim[i] = (uint8_t)(((uint8_t)(a - ANG_DOWN + 16)) >> 5);
         if ((uint8_t)(t + i * 11) % 90 == 30 && on_screen(i) && alive) {
             bullet_fire(gx + (COS8(a) >> 4), gy + (SIN8(a) >> 4), a, 26, BK_PINK);
-            sfx_enemy(SFX_ENEMY_FIRE, SFX_PRI_FIRE);
+            sfx_play(SFX_ENEMY_FIRE, SFX_PRI_FIRE);
         }
         break;
     }
@@ -405,7 +405,7 @@ static void think(uint8_t i)
                 bullet_fan(gx, gy - 8, aim_at_player(i), 26, BK_BLUE, 3, 14);
             else if (c == 60) {
                 bullet_volley(gx, gy, (uint8_t)(t & 31), 22, BK_PINK, BK_PINK, 8, 32);
-                sfx_enemy(SFX_ENEMY_FIRE, SFX_PRI_FIRE);
+                sfx_play(SFX_ENEMY_FIRE, SFX_PRI_FIRE);
             }
         }
         break;

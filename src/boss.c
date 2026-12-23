@@ -134,7 +134,7 @@ static bool volley(uint8_t k, const pattern_t *p)
         break;
     }
     if (p->count >= 5)
-        sfx_enemy(SFX_ENEMY_FIRE, SFX_PRI_FIRE);
+        sfx_play(SFX_ENEMY_FIRE, SFX_PRI_FIRE);
     return true;
 }
 
@@ -229,7 +229,7 @@ static void send_escorts(void)
         return;
     stage_escort(n == 1 && def->gunship ? &escort_gunship : &escorts[n]);
     if (!n)
-        sfx_enemy(SFX_WARNING, SFX_PRI_EVENT);
+        sfx_play(SFX_WARNING, SFX_PRI_EVENT);
     boss_escorts = (uint8_t)(n + 1);
     escort_t = ESCORT_EVERY;
 }
@@ -336,7 +336,7 @@ static void destroy_part(uint8_t i, bool scored)
         fx_explode(x, y - 20, 1);
         fx_explode(x, y + 20, 0);
     }
-    sfx_enemy(SFX_BIG_EXPLODE, SFX_PRI_EVENT);
+    sfx_play(SFX_BIG_EXPLODE, SFX_PRI_EVENT);
     if (scored) {
         boss_destruction += p->weight;
         score_add(p->score);
@@ -373,7 +373,7 @@ void boss_damage(uint8_t i, uint8_t dmg)
         return;
     flash[i] = 3;
     if ((boss_t & 7) == 0)
-        sfx_enemy(SFX_BOSS_HIT, SFX_PRI_FIRE);
+        sfx_play(SFX_BOSS_HIT, SFX_PRI_FIRE);
     score_add((uint16_t)dmg * 20); /* every hit on the boss scores */
     if (part_hp[i] <= dmg) {
         destroy_part(i, true);
@@ -549,7 +549,7 @@ void boss_update(void)
             fx_explode(part_px[i] + (int8_t)((rng8() & 31) - 16), part_py[i] + (int8_t)((rng8() & 31) - 16),
                        rng8() & 1);
             if ((state_t & 15) == 0)
-                sfx_enemy(SFX_BIG_EXPLODE, SFX_PRI_TOP);
+                sfx_play(SFX_EXPLODE, SFX_PRI_TOP);
         }
         boss_y += 4;
         if (def->hull) {
@@ -569,6 +569,7 @@ void boss_update(void)
         if (state_t > 150) {
             for (uint8_t i = 0; i < def->n; i++)
                 destroy_part(i, false);
+            sfx_play(SFX_BOSS_DIE, SFX_PRI_TOP);
             finish();
             state = BS_DONE;
             return;

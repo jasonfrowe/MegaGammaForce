@@ -8,7 +8,7 @@ find_package(Python3 REQUIRED COMPONENTS Interpreter)
 set(ART_PYTHON ${Python3_EXECUTABLE})
 
 add_executable(MegaGammaForce)
-rp6502_align(MegaGammaForce "(?!(?:XRAM_IMG_.*|XRAM_SFX_DATA|XRAM_KEYBOARD|XRAM_GAMEPAD|XRAM_HUD|XRAM_BANK.*)$)(?:XRAM_.*)")
+rp6502_align(MegaGammaForce "(?!(?:XRAM_IMG_.*|XRAM_SFX_DATA|XRAM_PCM|XRAM_PSG|XRAM_KEYBOARD|XRAM_GAMEPAD|XRAM_HUD|XRAM_BANK.*)$)(?:XRAM_.*)")
 
 # Sprite and tile sheets: images/<name>.png -> <build>/<name>.bin
 function(mgf_sheet name w h)
@@ -49,6 +49,19 @@ mgf_sheet(warn_b 24 16)
 
 rp6502_asset(MegaGammaForce XRAM(XRAM_PALETTES) images/palettes.bin)
 rp6502_asset(MegaGammaForce XRAM(XRAM_SFX_DATA) music/sfx.bin)
+
+# The sampled sound effects, in the order of src/gen/sfx_ids.h.
+set(pcm)
+foreach(name hyper player_die big_explode boss_die)
+    list(APPEND pcm ${CMAKE_CURRENT_SOURCE_DIR}/music/pcm/${name}.wav)
+endforeach()
+add_custom_command(
+    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/pcm.bin
+    COMMAND ${ART_PYTHON} ${CMAKE_CURRENT_SOURCE_DIR}/tools/mkpcm.py ${CMAKE_CURRENT_BINARY_DIR}/pcm.bin ${pcm}
+    DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/tools/mkpcm.py ${pcm}
+    VERBATIM
+)
+rp6502_asset(MegaGammaForce pcm.bin ${CMAKE_CURRENT_BINARY_DIR}/pcm.bin)
 
 # Each stage's own art, packed as ROM:stage<N>.bin (script, ground, sky),
 # loaded into XRAM_BANK when the stage starts, and ROM:boss<N>.bin (the

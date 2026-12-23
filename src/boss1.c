@@ -102,7 +102,7 @@ static void concentrate(uint16_t t)
     int16_t x = part_px[i], y = (int16_t)(part_py[i] + (i == BP_WING_L || i == BP_WING_R ? 28 : i == BP_CANNON ? 14 : 0));
     bullet_fire(x, y, angle_to((pl_x >> 4) - x, (pl_y >> 4) - y), 38, (burst & 1) ? BK_PINK : BK_BLUE);
     if (burst == BURST_SHOTS - 1)
-        sfx_enemy(SFX_ENEMY_FIRE, SFX_PRI_EVENT);
+        sfx_play(SFX_ENEMY_FIRE, SFX_PRI_EVENT);
 }
 
 static void attack(void)
@@ -133,7 +133,7 @@ static void attack(void)
     if (!part_dead[BP_CANNON] && t % 180 == 0) {
         int16_t x = part_px[BP_CANNON], y = part_py[BP_CANNON] + 14;
         bullet_fan(x, y, angle_to(px - x, py - y), 22, BK_PINK_BIG, 3, 18);
-        sfx_enemy(SFX_ENEMY_FIRE, SFX_PRI_EVENT);
+        sfx_play(SFX_ENEMY_FIRE, SFX_PRI_EVENT);
     }
     /* Core: spirals once it is exposed, or once time drags on. */
     uint8_t wings = (uint8_t)(part_dead[BP_WING_L] + part_dead[BP_WING_R]);
@@ -164,7 +164,7 @@ static void fight(void)
             spell = 1;
         dive = spell < 3 ? 0 : DIVE;
         if (dive) {
-            sfx_enemy(SFX_WARNING, SFX_PRI_EVENT);
+            sfx_play(SFX_WARNING, SFX_PRI_EVENT);
             dive_x = pl_x >> 4;
             if (dive_x < DIVE_X0)
                 dive_x = DIVE_X0;
