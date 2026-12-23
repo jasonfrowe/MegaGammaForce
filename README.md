@@ -117,6 +117,9 @@ of the new color; if you switch in the middle of a set, the chain breaks.
 The three pips under CHAIN show the current run. Losing a ship loses the
 chain, and the Hyper Sword charge with it.
 
+Flying into an enemy in the air destroys the ship. Turrets, tanks, boats and
+trains are below you and can be flown over.
+
 Extra lives (EXTEND!) come at 50,000 and 100,000 points, then every 100,000 after that, up to seven ships.
 
 ### The story
@@ -389,7 +392,7 @@ invulnerable; `soak` plays the stage holding fire. Both print
 stays at 0. `--stage N` picks the stage (scripts of your own can poke
 `first_stage` on the title screen, and `no_cutscenes` to go straight into the
 stage), and `--phi2` slows the 6502 to
-measure headroom: at 7 MHz no stage drops more than one frame. A run has a save file
+measure headroom: at 7 MHz no stage drops more than two frames. A run has a save file
 of its own, so your high scores are safe.
 
 ```sh

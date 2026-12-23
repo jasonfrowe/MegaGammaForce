@@ -464,3 +464,19 @@ void enemies_update(uint8_t scroll)
         s->y_pos_px = gy - (t->h >> 1);
     }
 }
+
+/* The ship's body, half as wide and high, for flying into an enemy: well
+ * inside its 24 x 24 pixels, but more than the 3 that a bullet has to hit. */
+#define BODY_W 4
+#define BODY_H 6
+
+/* Out of the loop above, which has no registers to spare. */
+__attribute__((noinline)) bool enemies_touch(void)
+{
+    uint8_t x0 = pl_bx - BODY_W, x1 = pl_bx + BODY_W;
+    uint8_t y0 = pl_by - BODY_H, y1 = pl_by + BODY_H;
+    for (uint8_t i = 0; i < tgt_n; i++)
+        if (tgt_y1[i] > y0 && tgt_y0[i] < y1 && tgt_x1[i] > x0 && tgt_x0[i] < x1 && !EN_GROUND(e_type[tgt_ref[i]]))
+            return true;
+    return false;
+}

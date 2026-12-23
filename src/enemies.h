@@ -26,6 +26,9 @@ void enemies_reset(void);
 /* Position in game pixels. Returns the slot, or -1 if full. */
 int8_t enemy_spawn(uint8_t type, uint8_t color, int16_t gx, int16_t gy, uint8_t param);
 void enemies_update(uint8_t scroll);
+/* Whether the ship is in an enemy that flies; ground units are below it. Only
+ * straight after enemies_update(), while the targets are all enemies. */
+bool enemies_touch(void);
 void enemy_damage(uint8_t slot, uint8_t dmg);
 uint8_t enemies_alive(void);
 /* Destroy every enemy on screen, as the hyper sword does to small fry. */
