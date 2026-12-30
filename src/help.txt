@@ -23,7 +23,8 @@ a boss, or any enemy, in the air. Only the Hyper Sword breaks GAMMA
 PRIME's nodes.
 Left and right on the title screen choose the starting stage, or the
 BOSS RUSH past stage 9: all nine bosses, one after another, with its
-own high scores; or the JUKEBOX, with all the music. Up and down
+own high scores; or the JUKEBOX, with all the music; or QUIT, which is
+in the pause menu too, with END GAME. Up and down
 choose the difficulty: NORMAL has half of EXPERT's bullets, and TEDDY
 BEAR adds two ships and armor for each.
 Between stages the story goes on: a gun turns the page, and Start skips

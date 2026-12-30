@@ -10,6 +10,7 @@ A test is tests/<name>.txt, an emulator script with a few commands more:
 
   tap KEY             press it, two frames, and let go; pad:a is the gamepad's A
   expect NAME B...    the variable's bytes must be these
+  expect exit 0       the program must have ended (the emulator's own)
   moves NAME N F      its N bytes must change within F frames
   repeat N ... end    the lines between, N times
   goto_boss           to the end of the stage, its waves done
@@ -69,7 +70,7 @@ def compile_script(text):
     script, checks = [], []
     for ln in expand(text.splitlines()):
         word, *rest = ln.split()
-        if word == "expect":
+        if word == "expect" and rest[0] != "exit":
             want = [int(b, 0) for b in rest[1:]]
             script.append(f"dump {rest[0]} {len(want)}")
             checks.append((rest[0], want))

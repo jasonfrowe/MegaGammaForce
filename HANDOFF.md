@@ -8,11 +8,13 @@
   on the PSG and PCM; the story, high score tables and jukebox.
 - After it, from the user's play-testing: flying into an airborne enemy kills; the tear 29 rows down is gone; Xbox
   button names; and the crash below.
-- Room left: RAM 489 bytes above the 1 KB stack reserve (runs measured used about 150 bytes of that reserve). The
+- Room left: RAM 388 bytes above the 1 KB stack reserve (runs measured used about 150 bytes of that reserve). The
   overlay slot is 2377 bytes, set by boss 3; the jukebox (2342), stage 1 (2246) and the high scores (2231) are close
   behind. XRAM: about 2 KB beside the largest stage and boss, 1.3 KB beside a screen. ROM: 2.3 MB, no limit in sight.
-- Tests: `tests/run.py`, 54 of them, all passing. The web build does not run them.
+- Tests: `tests/run.py`, 65 of them, all passing. The web build does not run them.
 - Speed: no dropped frames at 8 MHz on any stage or boss, on EXPERT. At 7 MHz stage 8's waves drop one or two.
+
+After v2.0.0: QUIT on the title and a pause menu (RESUME, END GAME, QUIT), for the gamepad and the Arcade launcher.
 
 ## The crash fixed last, as a warning
 Losing the last ship during a boss fight left the title without controls or music. The high scores' overlay had

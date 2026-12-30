@@ -157,7 +157,13 @@ or, past stage 9, the **BOSS RUSH**: all nine bosses in order, each over
 its own stage, with the results between them and no waves. The boss rush keeps its own high scores
 (RUSH HI). After it comes the **JUKEBOX**: all 24 tracks, with a meter for each
 voice. Left and right change the track, A (Z on the keyboard)
-plays or stops it, B (X) goes back.
+plays or stops it, B (X) goes back. The last choice, one to the left of
+stage 1, is **QUIT**.
+
+Menu or View (Enter) pauses. There, left and right choose **RESUME**, **END
+GAME** (the score still counts for the high scores) or **QUIT**, and Menu or a
+gun confirms.
+
 Score, lives and the chain carry from one stage to the next. Clearing
 the last stage ends the game, once GAMMA PRIME is destroyed.
 

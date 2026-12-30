@@ -1,0 +1,10 @@
+# QUIT on the title, one to the left of stage 1.
+run 60
+pad 0 connect western sticks
+tap pad:left
+expect first_stage 11
+run 10
+shot "{out}/title.png"
+tap pad:a
+run 60
+expect exit 0

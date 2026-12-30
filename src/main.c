@@ -1,4 +1,5 @@
 #include <rp6502.h>
+#include <stdlib.h>
 #include "bg.h"
 #include "boss.h"
 #include "bullets.h"
@@ -46,13 +47,15 @@ enum
 /* What the title offers after the stages. */
 #define SEL_RUSH STAGE_COUNT
 #define SEL_JUKEBOX (STAGE_COUNT + 1)
-#define SEL_COUNT (STAGE_COUNT + 2)
+#define SEL_QUIT (STAGE_COUNT + 2)
+#define SEL_COUNT (STAGE_COUNT + 3)
 
 #define TITLE_IDLE 510 /* frames, then the high scores */
 
 static uint8_t gstate;
 static uint16_t gtimer;
 static bool paused;
+static uint8_t pause_sel; /* RESUME, END GAME, QUIT */
 static uint16_t results_bonus;
 static bool all_clear; /* the last boss is destroyed: the results, then the ending */
 
@@ -125,7 +128,8 @@ static void title_stage(void)
     char t[] = "<  STAGE 1  >";
     t[9] = (char)('1' + first_stage);
     hud_clear_row(16);
-    hud_center(16, first_stage < SEL_RUSH ? t : first_stage == SEL_RUSH ? "<  BOSS RUSH  >" : "<  JUKEBOX  >", HC_CYAN);
+    hud_center(16, first_stage < SEL_RUSH ? t : first_stage == SEL_RUSH ? "<  BOSS RUSH  >"
+                                                        : first_stage == SEL_JUKEBOX ? "<  JUKEBOX  >" : "<  QUIT  >", HC_CYAN);
     hud_clear_row(17);
     hud_center(17, stage_title(first_stage), HC_WHITE);
     static const char *const mode[DIFF_COUNT] = {"\x18 EXPERT \x19", "\x18 NORMAL \x19", "\x18 TEDDY BEAR \x19"};
@@ -301,17 +305,50 @@ static void stage_effects(void)
         rockets_update();
 }
 
+/* Back to the monitor, or to the launcher that started the game. */
+static void quit(void)
+{
+    music_stop();
+    sfx_stop_pcm();
+    exit(0);
+}
+
+static void pause_draw(void)
+{
+    /* On a dark ground: it must be read over ice and fire. */
+    static const char *const item[] = {"<   RESUME   >", "<  END GAME  >", "<    QUIT    >"};
+    hud_text(13, 16, "    PAUSE     ", HC_WHITE, HC_PANEL);
+    hud_text(13, 17, item[pause_sel], HC_CYAN, HC_PANEL);
+}
+
+static void pause_frame(void)
+{
+    if (in_pressed & (IN_LEFT | IN_RIGHT | IN_UP | IN_DOWN)) {
+        pause_sel = (uint8_t)((pause_sel + (in_pressed & (IN_LEFT | IN_UP) ? 2 : 1)) % 3);
+        pause_draw();
+    } else if (in_pressed & (IN_START | IN_FIRE)) {
+        paused = false;
+        hud_clear_row(16);
+        hud_clear_row(17);
+        if (pause_sel == 1)
+            enter_scores(false); /* the score counts, as after a game over */
+        else if (pause_sel == 2)
+            quit();
+    }
+}
+
 static void play_frame(void)
 {
-    if (in_pressed & IN_START) {
-        paused = !paused;
-        if (paused)
-            hud_center(16, "PAUSE", HC_WHITE);
-        else
-            hud_clear_row(16);
-    }
-    if (paused)
+    if (paused) {
+        pause_frame();
         return;
+    }
+    if (in_pressed & IN_START) {
+        paused = true;
+        pause_sel = 0;
+        pause_draw();
+        return;
+    }
 
     uint8_t scroll = bg_update();
     tgt_clear();
@@ -380,7 +417,7 @@ int main(void)
             gtimer++;
             hud_center(19, (gtimer & 32) ? "PRESS START" : "           ", HC_YELLOW);
             if (in_pressed & (IN_LEFT | IN_RIGHT)) {
-                /* The stages, then the boss rush and the jukebox. */
+                /* The stages, then the boss rush, the jukebox and the way out. */
                 first_stage = (uint8_t)((first_stage + (in_pressed & IN_LEFT ? SEL_COUNT - 1 : 1)) % SEL_COUNT);
                 gtimer = 0;
                 title_stage();
@@ -393,6 +430,8 @@ int main(void)
             } else if (in_pressed & (IN_START | IN_FIRE)) {
                 if (first_stage == SEL_JUKEBOX)
                     enter_jukebox();
+                else if (first_stage == SEL_QUIT)
+                    quit();
                 else
                     enter_play();
             } else if (gtimer >= TITLE_IDLE) {

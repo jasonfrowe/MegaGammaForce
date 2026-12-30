@@ -1,0 +1,23 @@
+# The pause menu in a stage: it holds the game, resumes it, and quits.
+run 60
+pad 0 connect western sticks
+poke no_cutscenes 1
+tap pad:start
+run 200
+expect gstate 1
+tap pad:start
+expect paused 1
+shot "{out}/pause.png"
+tap pad:down
+tap pad:up
+tap pad:a
+expect paused 0
+moves player+529 2 40
+expect gstate 1
+tap pad:start
+tap pad:left
+expect pause_sel 2
+shot "{out}/quit.png"
+tap pad:start
+run 60
+expect exit 0
