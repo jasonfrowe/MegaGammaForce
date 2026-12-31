@@ -1,22 +1,28 @@
 # Handoff: 2026-12-31 (v2.1.1)
 
 ## State
-- v2.0.0, "The Story Update", is published, with its ROM. Its tag is `40585bf` on main; the web player has the same code.
-  The user tests on real hardware. It needs firmware 0.43 or later (OPL2, PSG and PCM together).
-- Everything planned from GenesisGammaForce (its `docs/CHANGES_FROM_MGF.md`) is in: SDK 0.46; three weapon levels and
+- v2.1.1 is published, with its ROM. Its tag is `07db061` on main; the web player has the same game.
+  The user tests on real hardware. It needs firmware 0.43 or later (OPL2, PSG and PCM together). SDK 0.47.
+- Everything planned from GenesisGammaForce (its `docs/CHANGES_FROM_MGF.md`) is in: three weapon levels and
   the difficulty modes; boss code in overlays; the new boss rules; stage 5's blizzards and stage 7's rockets; effects
   on the PSG and PCM; the story, high score tables and jukebox.
-- After it, from the user's play-testing: flying into an airborne enemy kills; the tear 29 rows down is gone; Xbox
-  button names; and the crash below.
-- Room left: RAM 388 bytes above the 1 KB stack reserve (runs measured used about 150 bytes of that reserve). The
-  overlay slot is 2377 bytes, set by boss 3; the jukebox (2342), stage 1 (2246) and the high scores (2231) are close
+- Controls, the same as in the user's other games (v2.1.0's approved on hardware):
+  - Guns, the user's own layout: A Vulcan, B Homing, RB Spread, RT sword, LT Hyper Sword; LB (or A+B) Homing Plasma,
+    Y (or A+RB) Wide Shot, X (or B+RB) Homing Missiles.
+  - Menu pauses, with RESUME and TITLE SCREEN, and goes on whatever is chosen. TITLE SCREEN goes by the high scores if
+    the score is one for the table. View and Xbox do nothing.
+  - The title is a list: stage, difficulty, QUIT. A chooses; B or Esc goes back, and on the title only points at QUIT.
+  - High score initials: every direction chooses a letter, only a button enters it, B or Esc goes back.
+    New in v2.1.1; the user tried it and likes it.
+- Room left: RAM 337 bytes above the 1 KB stack reserve (runs measured used about 150 bytes of that reserve). The
+  overlay slot is 2358 bytes, set by boss 3; stage 1, the high scores and the jukebox (about 2300 each) are close
   behind. XRAM: about 2 KB beside the largest stage and boss, 1.3 KB beside a screen. ROM: 2.3 MB, no limit in sight.
 - Tests: `tests/run.py`, 66 of them, all passing. The web build does not run them.
-- Speed: no dropped frames at 8 MHz on any stage or boss, on EXPERT. At 7 MHz stage 8's waves drop one or two.
+- Speed: no dropped frames at 8 MHz on any stage or boss, on EXPERT. At 7 MHz only stage 8's waves drop any: two.
+- Not committed, and the user's: music edits in `music/fur_levels/` (`Boss7.fur`, `Boss8.fur`, and `*_cut.fur` for
+  stages 5, 7, 8, 9 and boss 5). The build uses only `music/*.vgm`.
 
-After v2.0.0: Same controls as the other games (2026-12-30, for v2.1.0; the user approved it on hardware): Start pauses, with RESUME and TITLE SCREEN; B or Esc goes back, and on the title only points at QUIT, the last line; Start goes on whatever is chosen; View and Xbox do nothing. New gun buttons: A Vulcan, B Homing, RB Spread, RT sword, LT Hyper Sword; LB (or A+B) Homing Plasma, Y (or A+RB) Wide Shot, X (or B+RB) Homing Missiles: the user's own layout. The title is a list: stage, difficulty, QUIT. TITLE SCREEN goes by the high scores if the score is one for the table. SDK 0.47. v2.1.1 (2026-12-31, tried and liked by the user): for the high score initials every direction chooses a letter, only A enters it, B or Esc goes back.
-
-## The crash fixed last, as a warning
+## The crash fixed in v2.0.0, as a warning
 Losing the last ship during a boss fight left the title without controls or music. The high scores' overlay had
 replaced the boss's, then `boss_reset()` called the boss's `finish()` through its table. `overlay_load()` now
 calls `boss_reset()` first. The tests had missed it because their game overs were never at a boss;
@@ -40,6 +46,5 @@ Nothing is agreed. Fix what the user or players find in v2.1.1 first. Not yet co
 ## Notes
 - `git push` of a few MB can fail with "the remote end hung up unexpectedly":
   `git -c http.postBuffer=157286400 push` gets past it.
-- `stash@{0}` ("stage 9 tuning") is the user's: leave it.
-- `genesis-changes` (also on GitHub) and `fix-boss-overlay` (local) are merged and can go when the user says so.
+- `genesis-changes`, now only on GitHub, is merged and can go when the user says so.
 - High scores are in `SAVE:megagammaforce.hi`, with the mark `MGF2`. Files from 1.x are imported, with the initials YOU.
