@@ -94,7 +94,8 @@ and half more after six, counted from wherever the game began.
 
 ### Difficulty
 
-Up and down on the title screen choose it. Each keeps its own high scores.
+It is the title screen's second line: left and right change it. Each keeps its
+own high scores.
 
 - **NORMAL**, the default: about half of EXPERT's bullets.
 - **EXPERT**: everything fires.
@@ -134,8 +135,8 @@ rush has none, nor has a stage 9 you have to play again.
 ### High scores
 
 Each difficulty and the boss rush has a table of the five best, saved with
-three initials: up and down choose a letter, A (Z on the
-keyboard) goes to the next, B (X) back. They show
+three initials: any direction chooses a letter (up and right forward, down and
+left back), A (Z on the keyboard) enters it, and B (Esc) goes back one. They show
 after a game, and on the title when nobody plays. A high score saved by an
 older version is kept, as YOU.
 
@@ -153,17 +154,21 @@ older version is kept, as YOU.
 | 8 | **Deep Field**, open space | Two starfields at two depths and a nebula; drifts of asteroids to dodge and hide behind | HIVE MOTHERSHIP |
 | 9 | **Corona**, over the surface of the Sun | A boiling surface and sunspots; solar flares that erupt in turn | GAMMA PRIME |
 
-On the title screen, left and right choose the stage a game starts on,
-or, past stage 9, the **BOSS RUSH**: all nine bosses in order, each over
-its own stage, with the results between them and no waves. The boss rush keeps its own high scores
-(RUSH HI). After it comes the **JUKEBOX**: all 24 tracks, with a meter for each
-voice. Left and right change the track, A (Z on the keyboard)
-plays or stops it, B (X) goes back. The last choice, one to the left of
-stage 1, is **QUIT**.
+The title screen is a menu: up and down choose a line, and left and right
+change it. A (Z or Enter on the keyboard) or Menu goes on.
 
-Menu or View (Enter) pauses. There, left and right choose **RESUME**, **END
-GAME** (the score still counts for the high scores) or **QUIT**, and Menu or a
-gun confirms.
+- **The stage** a game starts on. Past stage 9 comes the **BOSS RUSH**: all
+  nine bosses in order, each over its own stage, with the results between them
+  and no waves. It keeps its own high scores (RUSH HI). After it comes the
+  **JUKEBOX**: all 24 tracks, with a meter for each voice. There, left and right
+  change the track, A (Z) plays or stops it, and B (Esc) goes back.
+- **The difficulty**.
+- **QUIT**. B (Esc) goes to this line, but doesn't leave the game by itself.
+
+Menu (Enter, P or Esc) pauses. Up and down choose **RESUME** or **TITLE
+SCREEN**, and A (Z or Enter) confirms; a score good enough for the high scores still
+gets its initials on the way to the title. Menu or B (Esc) goes on with the
+game, whichever is chosen.
 
 Score, lives and the chain carry from one stage to the next. Clearing
 the last stage ends the game, once GAMMA PRIME is destroyed.

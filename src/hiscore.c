@@ -37,6 +37,8 @@ static SLOW bool attract, leaving;
 static SLOW uint16_t timer;
 static uint8_t last_name[HS_INITIALS]; /* the next entry starts from these */
 #define NONE 0xFF
+#define IN_FORWARD (IN_UP | IN_RIGHT)
+#define IN_DIRS (IN_FORWARD | IN_DOWN | IN_LEFT)
 
 /* Where a score goes in a table, the rest moving down; or NONE. Each of the
  * two overlays has it. */
@@ -208,18 +210,19 @@ __attribute__((noinline)) void hiscore_attract(void)
     begin(0);
 }
 
-/* Up and down go through the letters, repeating while held. False when all
- * the initials are in. */
+/* Every direction goes through the letters, repeating while held: up and
+ * right forward, down and left back. Only a button enters one or goes back,
+ * so a nudge of the stick can't. False when all the initials are in. */
 static bool initials(void)
 {
     uint8_t *n = &hs_table[shown][entry].name[cursor];
-    if (in_held & (IN_UP | IN_DOWN)) {
-        bool press = (in_pressed & (IN_UP | IN_DOWN)) != 0;
+    if (in_held & IN_DIRS) {
+        bool press = (in_pressed & IN_DIRS) != 0;
         if (press)
             repeat = 1;
         if (--repeat == 0) {
             repeat = press ? 20 : 6;
-            if (in_held & IN_UP)
+            if (in_held & IN_FORWARD)
                 *n = *n + 1 < LETTERS ? *n + 1 : 0;
             else
                 *n = *n ? *n - 1 : LETTERS - 1;
@@ -232,13 +235,13 @@ static bool initials(void)
         put_letter(cursor, (timer & 16) != 0);
     timer++;
 
-    if (in_pressed & (IN_BACK | IN_LEFT)) {
+    if (in_pressed & IN_BACK) {
         if (cursor) {
             put_letter(cursor, false);
             cursor--;
             timer = 0;
         }
-    } else if (in_pressed & (IN_START | IN_OK | IN_RIGHT)) {
+    } else if (in_pressed & (IN_START | IN_OK)) {
         put_letter(cursor, false);
         sfx_play(SFX_LOCK, SFX_PRI_EVENT);
         timer = 0;
@@ -250,7 +253,7 @@ static bool initials(void)
 __attribute__((noinline)) bool hiscore_update(void)
 {
     static const char t_new[] = "NEW HIGH SCORE!";
-    static const char t_help[] = "UP, DOWN: LETTER  A/Z: NEXT  B: BACK";
+    static const char t_help[] = "ARROWS: LETTER  A/Z: NEXT  B/ESC: BACK";
     static const char t_top[] = "THE GAMMA FORCE // TOP PILOTS";
     uint8_t s = scr_update();
     if (s == SCR_OFF)

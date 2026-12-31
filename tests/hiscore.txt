@@ -28,7 +28,31 @@ tap backspace
 run 5
 tap z
 run 5
+# left and right choose a letter too, and never enter one: B, A, a space, A
 tap right
+run 3
+tap left
+run 3
+tap left
+run 3
+expect hs_table+77 2 22 26
+expect gstate 5
+tap right
+run 3
+# the gamepad: B goes back to the W, right makes it X, left W, and A enters it
+pad 0 connect western sticks
+run 2
+tap pad:b
+run 5
+tap pad:right
+run 3
+expect hs_table+77 2 23 0
+tap pad:left
+run 3
+tap pad:a
+run 5
+shot "{out}/initials.png"
+tap pad:a
 run 40
 shot "{out}/table.png"
 expect hs_table+50 0 1 0 0 0 0 0 12 0 24 0 0 8 0 0 0 0 13 0 19 0 0 7 2 3 4 0 2 22 0

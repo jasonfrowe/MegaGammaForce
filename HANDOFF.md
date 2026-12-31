@@ -14,7 +14,7 @@
 - Tests: `tests/run.py`, 65 of them, all passing. The web build does not run them.
 - Speed: no dropped frames at 8 MHz on any stage or boss, on EXPERT. At 7 MHz stage 8's waves drop one or two.
 
-After v2.0.0: Same controls as the other games (2026-12-30, for v2.1.0; the user approved it on hardware): Start pauses, with RESUME and TITLE SCREEN; B or Esc goes back, and on the title only points at QUIT, the last line; Start goes on whatever is chosen; View and Xbox do nothing. New gun buttons: A Vulcan, B Homing, RB Spread, RT sword, LT Hyper Sword; LB (or A+B) Homing Plasma, Y (or A+RB) Wide Shot, X (or B+RB) Homing Missiles: the user's own layout. The title is a list: stage, difficulty, QUIT. TITLE SCREEN goes by the high scores if the score is one for the table. SDK 0.47.
+After v2.0.0: Same controls as the other games (2026-12-30, for v2.1.0; the user approved it on hardware): Start pauses, with RESUME and TITLE SCREEN; B or Esc goes back, and on the title only points at QUIT, the last line; Start goes on whatever is chosen; View and Xbox do nothing. New gun buttons: A Vulcan, B Homing, RB Spread, RT sword, LT Hyper Sword; LB (or A+B) Homing Plasma, Y (or A+RB) Wide Shot, X (or B+RB) Homing Missiles: the user's own layout. The title is a list: stage, difficulty, QUIT. TITLE SCREEN goes by the high scores if the score is one for the table. SDK 0.47. High score initials (not yet tried on hardware): every direction chooses a letter, only A enters it, B or Esc goes back.
 
 ## The crash fixed last, as a warning
 Losing the last ship during a boss fight left the title without controls or music. The high scores' overlay had
