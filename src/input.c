@@ -23,17 +23,19 @@ static const keymap_t keymap[] = {
     {HID_KEY_S, IN_DOWN},
     {HID_KEY_A, IN_LEFT},
     {HID_KEY_D, IN_RIGHT},
-    {HID_KEY_Z, IN_A},
-    {HID_KEY_J, IN_A},
+    {HID_KEY_Z, IN_A | IN_OK},
+    {HID_KEY_J, IN_A | IN_OK},
     {HID_KEY_X, IN_B},
     {HID_KEY_K, IN_B},
     {HID_KEY_C, IN_C},
     {HID_KEY_L, IN_C},
     {HID_KEY_V, IN_A | IN_B},
     {HID_KEY_B, IN_B | IN_C},
-    {HID_KEY_SPACE, IN_SWORD},
-    {HID_KEY_ENTER, IN_START},
+    {HID_KEY_SPACE, IN_SWORD | IN_OK},
+    {HID_KEY_ENTER, IN_START | IN_OK},
     {HID_KEY_P, IN_START},
+    {HID_KEY_ESCAPE, IN_START | IN_BACK},
+    {HID_KEY_BACKSPACE, IN_BACK},
 };
 
 /* Gamepad buttons, in the RIA's fixed order (see the PORT datasheet). */
@@ -43,18 +45,15 @@ static const struct
     uint8_t mask;
     uint16_t bits;
 } padmap[] __attribute__((section(".rodata.padmap"))) = { /* or it takes the zero page */
-    {2, GAMEPAD_BTN0_A, IN_A},
-    {2, GAMEPAD_BTN0_B, IN_B},
-    {2, GAMEPAD_BTN0_C, IN_C},
-    {2, GAMEPAD_BTN0_R1, IN_C},
-    {2, GAMEPAD_BTN0_X, IN_A | IN_B},
+    {2, GAMEPAD_BTN0_A, IN_A | IN_OK},
+    {2, GAMEPAD_BTN0_X, IN_B | IN_C},
+    {2, GAMEPAD_BTN0_B, IN_B | IN_BACK},
     {2, GAMEPAD_BTN0_Y, IN_A | IN_C},
-    {2, GAMEPAD_BTN0_Z, IN_B | IN_C},
-    {2, GAMEPAD_BTN0_L1, IN_B | IN_C},
+    {2, GAMEPAD_BTN0_R1, IN_C},
+    {2, GAMEPAD_BTN0_L1, IN_A | IN_B},
     {3, GAMEPAD_BTN1_L2, IN_HYPER},
     {3, GAMEPAD_BTN1_R2, IN_SWORD},
     {3, GAMEPAD_BTN1_START, IN_START},
-    {3, GAMEPAD_BTN1_SELECT, IN_START},
 };
 
 void input_init(void)

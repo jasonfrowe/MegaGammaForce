@@ -22,20 +22,41 @@ run 6
 expect pl_weapon 4
 pad 0 release r1
 run 3
-pad 0 press x
+pad 0 press l1
 run 6
 expect pl_weapon 3
-pad 0 release x
+pad 0 release l1
+run 3
+pad 0 press a
+pad 0 press b
+run 6
+expect pl_weapon 3
+pad 0 release a
+pad 0 release b
 run 3
 pad 0 press y
 run 6
 expect pl_weapon 5
 pad 0 release y
 run 3
-pad 0 press l1
+pad 0 press a
+pad 0 press r1
+run 6
+expect pl_weapon 5
+pad 0 release a
+pad 0 release r1
+run 3
+pad 0 press x
 run 6
 expect pl_weapon 6
-pad 0 release l1
+pad 0 release x
+run 3
+pad 0 press b
+pad 0 press r1
+run 6
+expect pl_weapon 6
+pad 0 release b
+pad 0 release r1
 run 3
 pad 0 press r2
 run 4
@@ -50,5 +71,8 @@ pad 0 press l2
 run 3
 pad 0 release l2
 moves hyper_timer 1 5
+# View does nothing
+tap pad:select
+expect paused 0
 tap pad:start
 expect paused 1

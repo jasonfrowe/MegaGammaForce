@@ -184,6 +184,12 @@ static void begin(uint8_t t)
     music_play(tune);
 }
 
+/* Whether this game's score is one for the table */
+__attribute__((noinline)) bool hiscore_worthy(uint8_t t)
+{
+    return memcmp(score_d, hs_table[t][HS_ENTRIES - 1].score, SCORE_DIGITS) > 0;
+}
+
 __attribute__((noinline)) void hiscore_enter(uint8_t t)
 {
     attract = false;
@@ -226,13 +232,13 @@ static bool initials(void)
         put_letter(cursor, (timer & 16) != 0);
     timer++;
 
-    if (in_pressed & (IN_B | IN_LEFT)) {
+    if (in_pressed & (IN_BACK | IN_LEFT)) {
         if (cursor) {
             put_letter(cursor, false);
             cursor--;
             timer = 0;
         }
-    } else if (in_pressed & (IN_START | IN_FIRE | IN_RIGHT)) {
+    } else if (in_pressed & (IN_START | IN_OK | IN_RIGHT)) {
         put_letter(cursor, false);
         sfx_play(SFX_LOCK, SFX_PRI_EVENT);
         timer = 0;
@@ -244,7 +250,7 @@ static bool initials(void)
 __attribute__((noinline)) bool hiscore_update(void)
 {
     static const char t_new[] = "NEW HIGH SCORE!";
-    static const char t_help[] = "UP, DOWN: LETTER  A/Z: NEXT  B/X: BACK";
+    static const char t_help[] = "UP, DOWN: LETTER  A/Z: NEXT  B: BACK";
     static const char t_top[] = "THE GAMMA FORCE // TOP PILOTS";
     uint8_t s = scr_update();
     if (s == SCR_OFF)

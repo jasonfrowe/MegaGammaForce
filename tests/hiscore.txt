@@ -24,7 +24,7 @@ run 2
 tap z
 run 5
 # back a letter, and on again
-tap x
+tap backspace
 run 5
 tap z
 run 5

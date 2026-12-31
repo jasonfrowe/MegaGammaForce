@@ -1,8 +1,9 @@
-# QUIT on the title, one to the left of stage 1.
+# QUIT, the last line on the title. B only points at it.
 run 60
 pad 0 connect western sticks
-tap pad:left
-expect first_stage 11
+tap pad:b
+tap pad:b
+expect title_row 2
 run 10
 shot "{out}/title.png"
 tap pad:a

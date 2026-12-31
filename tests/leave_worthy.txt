@@ -1,0 +1,22 @@
+# TITLE SCREEN in the pause, with a score for the table: its initials first.
+run 60
+poke no_cutscenes 1
+tap z
+run 120
+poke score_d 0 0 7 2 3 4 0
+tap enter
+tap down
+tap z
+run 100
+expect gstate 5
+shot "{out}/initials.png"
+tap z
+run 5
+tap z
+run 5
+tap z
+run 60
+expect hs_table+70 0 0 7 2 3 4 0 0 0 0
+tap z
+run 100
+expect gstate 0

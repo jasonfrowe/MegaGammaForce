@@ -28,5 +28,6 @@ void hiscore_enter(uint8_t t);
 void hiscore_attract(void);
 /* Both screens: false once it is over. */
 bool hiscore_update(void);
+bool hiscore_worthy(uint8_t t);
 
 #endif

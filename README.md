@@ -28,12 +28,13 @@ controller.
 | **Vulcan** | Z or J | A |
 | **Homing** | X or K | B |
 | **Spread** | C or L | RB |
-| Vulcan + Homing: **Homing Plasma** | V (or Z+X) | X (or A+B) |
+| Vulcan + Homing: **Homing Plasma** | V (or Z+X) | LB (or A+B) |
 | Vulcan + Spread: **Wide Shot** | Z+C | Y (or A+RB) |
-| Homing + Spread: **Homing Missiles** | B (or X+C) | LB (or B+RB) |
+| Homing + Spread: **Homing Missiles** | B (or X+C) | X (or B+RB) |
 | **Radiant Sword** | Space | RT |
 | **Hyper Sword** | Z+X+C | LT |
-| Start / pause | Enter or P | Menu or View |
+| Pause: a menu, with the title screen | Enter, P or Esc | Menu |
+| Menus: choose, back | Enter, Esc | A, B |
 
 The ship slows down while it fires, and slows further with the sword out.
 Holding all three guns fires the Vulcan; on the keyboard, pressing Z+X+C

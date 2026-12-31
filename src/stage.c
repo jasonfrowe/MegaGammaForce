@@ -323,7 +323,7 @@ void stage_load(uint8_t n)
 
 const char *stage_title(uint8_t n)
 {
-    return n < STAGE_COUNT ? stage_defs[n].title : n == STAGE_COUNT ? "ALL NINE BOSSES" : n == STAGE_COUNT + 1 ? "ALL THE MUSIC" : "SO LONG, PILOT";
+    return n < STAGE_COUNT ? stage_defs[n].title : n == STAGE_COUNT ? "ALL NINE BOSSES" : "ALL THE MUSIC";
 }
 
 bool stage_is_last(void)

@@ -12,7 +12,7 @@ tap left
 expect jukebox_track 23
 run 1480
 expect jukebox_track 0
-tap x
+tap escape
 run 60
 expect gstate 0
 expect lag_frames 0 0

@@ -47,8 +47,7 @@ enum
 /* What the title offers after the stages. */
 #define SEL_RUSH STAGE_COUNT
 #define SEL_JUKEBOX (STAGE_COUNT + 1)
-#define SEL_QUIT (STAGE_COUNT + 2)
-#define SEL_COUNT (STAGE_COUNT + 3)
+#define SEL_COUNT (STAGE_COUNT + 2)
 
 #define TITLE_IDLE 510 /* frames, then the high scores */
 
@@ -121,20 +120,29 @@ static void draw_labels(void)
     player_hud(true);
 }
 
-/* The title's choices: left and right where a game starts, up and down how
- * hard it is. */
+/* The title's menu: up and down choose a line, and left and right change it. */
+enum { ROW_STAGE, ROW_MODE, ROW_QUIT, TITLE_ROWS };
+static uint8_t title_row;
+
+static void title_line(uint8_t row, uint8_t y, const char *t)
+{
+    bool sel = row == title_row;
+    hud_clear_row(y);
+    hud_center(y, t, sel ? HC_YELLOW : HC_CYAN);
+    if (sel)
+        hud_text(10, y, "\x10", HC_WHITE, HC_CLEAR);
+}
+
 static void title_stage(void)
 {
     char t[] = "<  STAGE 1  >";
     t[9] = (char)('1' + first_stage);
-    hud_clear_row(16);
-    hud_center(16, first_stage < SEL_RUSH ? t : first_stage == SEL_RUSH ? "<  BOSS RUSH  >"
-                                                        : first_stage == SEL_JUKEBOX ? "<  JUKEBOX  >" : "<  QUIT  >", HC_CYAN);
+    title_line(ROW_STAGE, 16, first_stage < SEL_RUSH ? t : first_stage == SEL_RUSH ? "<  BOSS RUSH  >" : "<  JUKEBOX  >");
     hud_clear_row(17);
     hud_center(17, stage_title(first_stage), HC_WHITE);
-    static const char *const mode[DIFF_COUNT] = {"\x18 EXPERT \x19", "\x18 NORMAL \x19", "\x18 TEDDY BEAR \x19"};
-    hud_clear_row(21);
-    hud_center(21, mode[difficulty], HC_ORANGE);
+    static const char *const mode[DIFF_COUNT] = {"<  EXPERT  >", "<  NORMAL  >", "<  TEDDY BEAR  >"};
+    title_line(ROW_MODE, 19, mode[difficulty]);
+    title_line(ROW_QUIT, 21, "QUIT");
     /* Each mode shows its own high score. */
     hiscore_select(first_stage == SEL_RUSH ? HS_RUSH : difficulty);
     hud_text(0, 5, first_stage == SEL_RUSH ? "RUSH HI" : "HISCORE", HC_CYAN, HC_PANEL);
@@ -174,6 +182,7 @@ static void enter_title(void)
     }
     hud_center(13, "THE GAMMA CORE RISES.", HC_GRAY);
     hud_center(14, "ONE SHIP. NO RETREAT.", HC_GRAY);
+    title_row = ROW_STAGE;
     title_stage();
     music_play("ROM:Title.vgm");
 }
@@ -316,24 +325,35 @@ static void quit(void)
 static void pause_draw(void)
 {
     /* On a dark ground: it must be read over ice and fire. */
-    static const char *const item[] = {"<   RESUME   >", "<  END GAME  >", "<    QUIT    >"};
-    hud_text(13, 16, "    PAUSE     ", HC_WHITE, HC_PANEL);
-    hud_text(13, 17, item[pause_sel], HC_CYAN, HC_PANEL);
+    hud_text(13, 16, "    PAUSED    ", HC_WHITE, HC_PANEL);
+    hud_text(13, 17, pause_sel ? "  RESUME      " : "\x10 RESUME      ", pause_sel ? HC_GRAY : HC_YELLOW, HC_PANEL);
+    hud_text(13, 18, pause_sel ? "\x10 TITLE SCREEN" : "  TITLE SCREEN", pause_sel ? HC_YELLOW : HC_GRAY, HC_PANEL);
+}
+
+/* To the title: by way of the high scores if this one's among them */
+static void leave_game(void)
+{
+    uint8_t t = stage_boss_rush ? HS_RUSH : difficulty;
+    overlay_load('H');
+    if (hiscore_worthy(t)) {
+        enter_scores(false);
+    } else {
+        overlay_load('B');
+        enter_title();
+    }
 }
 
 static void pause_frame(void)
 {
-    if (in_pressed & (IN_LEFT | IN_RIGHT | IN_UP | IN_DOWN)) {
-        pause_sel = (uint8_t)((pause_sel + (in_pressed & (IN_LEFT | IN_UP) ? 2 : 1)) % 3);
+    if (in_pressed & (IN_UP | IN_DOWN)) {
+        pause_sel ^= 1;
         pause_draw();
-    } else if (in_pressed & (IN_START | IN_FIRE)) {
+    } else if (in_pressed & (IN_OK | IN_START | IN_BACK)) { /* Start goes on, whatever is chosen */
         paused = false;
-        hud_clear_row(16);
-        hud_clear_row(17);
-        if (pause_sel == 1)
-            enter_scores(false); /* the score counts, as after a game over */
-        else if (pause_sel == 2)
-            quit();
+        for (uint8_t y = 16; y < 19; y++)
+            hud_clear_row(y);
+        if (pause_sel && (in_pressed & IN_OK))
+            leave_game();
     }
 }
 
@@ -415,23 +435,24 @@ int main(void)
             if ((gtimer & 15) == 0) /* one may be plugged in at any time */
                 title_controls(xram0_peek8(XRAM_GAMEPAD) & GAMEPAD_FEAT_CONNECTED);
             gtimer++;
-            hud_center(19, (gtimer & 32) ? "PRESS START" : "           ", HC_YELLOW);
-            if (in_pressed & (IN_LEFT | IN_RIGHT)) {
-                /* The stages, then the boss rush, the jukebox and the way out. */
-                first_stage = (uint8_t)((first_stage + (in_pressed & IN_LEFT ? SEL_COUNT - 1 : 1)) % SEL_COUNT);
+            if (in_pressed & (IN_UP | IN_DOWN | IN_LEFT | IN_RIGHT | IN_BACK)) {
+                bool back = (in_pressed & (IN_UP | IN_LEFT)) != 0;
+                if (in_pressed & IN_BACK) /* it only points there: nobody leaves by accident */
+                    title_row = ROW_QUIT;
+                else if (in_pressed & (IN_UP | IN_DOWN))
+                    title_row = (uint8_t)((title_row + (back ? TITLE_ROWS - 1 : 1)) % TITLE_ROWS);
+                else if (title_row == ROW_STAGE) /* the stages, then the boss rush and the jukebox */
+                    first_stage = (uint8_t)((first_stage + (back ? SEL_COUNT - 1 : 1)) % SEL_COUNT);
+                else if (title_row == ROW_MODE)
+                    difficulty = (uint8_t)((difficulty + (back ? DIFF_COUNT - 1 : 1)) % DIFF_COUNT);
                 gtimer = 0;
                 title_stage();
                 sfx_play(SFX_LOCK, SFX_PRI_EVENT);
-            } else if (in_pressed & (IN_UP | IN_DOWN)) {
-                difficulty = (uint8_t)((difficulty + (in_pressed & IN_UP ? DIFF_COUNT - 1 : 1)) % DIFF_COUNT);
-                gtimer = 0;
-                title_stage();
-                sfx_play(SFX_LOCK, SFX_PRI_EVENT);
-            } else if (in_pressed & (IN_START | IN_FIRE)) {
+            } else if (in_pressed & (IN_START | IN_OK)) {
+                if (title_row == ROW_QUIT)
+                    quit();
                 if (first_stage == SEL_JUKEBOX)
                     enter_jukebox();
-                else if (first_stage == SEL_QUIT)
-                    quit();
                 else
                     enter_play();
             } else if (gtimer >= TITLE_IDLE) {

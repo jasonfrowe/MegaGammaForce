@@ -1,4 +1,4 @@
-# END GAME in the pause menu during each boss: the high scores, and a title that works.
+# TITLE SCREEN in the pause menu during each boss: a title that works. (hiscore: by way of the high scores)
 stages 1-9
 run 60
 poke no_cutscenes 1
@@ -10,13 +10,10 @@ alive 30
 expect stage_phase 3
 poke score_d 0 0 0 0 0 0 0
 tap enter
-tap right
+tap down
 shot "{out}/pause.png"
 tap z
 run 80
-expect gstate 5
-tap z
-run 60
 expect gstate 0
 poke first_stage 3
 tap right

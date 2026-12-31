@@ -90,7 +90,7 @@ static void draw(void)
 {
     static const char names[VOICES][6] = {"LEAD", "ARP", "BASS", "PAD", "DRUMS", "HATS"};
     static const char help1[] = "LEFT, RIGHT: TRACK   A/Z: PLAY OR STOP";
-    static const char help2[] = "B/X: BACK TO THE TITLE";
+    static const char help2[] = "B/ESC: BACK TO THE TITLE";
     for (uint8_t v = 0; v < VOICES; v++)
         scr_text(1, BAR_ROW + v, names[v], HC_GRAY);
     scr_center(27, help1, HC_GRAY);
@@ -191,7 +191,7 @@ __attribute__((noinline)) bool jukebox_update(void)
     if (s != SCR_ON || leaving)
         return true;
     clock++;
-    if (in_pressed & (IN_B | IN_START)) {
+    if (in_pressed & (IN_BACK | IN_START)) {
         leaving = true;
         music_stop();
         spr_hide_all();
@@ -204,7 +204,7 @@ __attribute__((noinline)) bool jukebox_update(void)
         pick(n ? n - 1 : last);
     } else if (in_pressed & IN_RIGHT) {
         pick(next);
-    } else if (in_pressed & (IN_FIRE & ~IN_B)) {
+    } else if (in_pressed & IN_OK) {
         playing = !playing;
         pick(n);
     } else if (playing && !music_playing()) {
