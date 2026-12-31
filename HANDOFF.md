@@ -1,4 +1,4 @@
-# Handoff: 2026-12-22 (v2.0.0 released)
+# Handoff: 2026-12-31 (v2.1.1)
 
 ## State
 - v2.0.0, "The Story Update", is published, with its ROM. Its tag is `40585bf` on main; the web player has the same code.
@@ -11,10 +11,10 @@
 - Room left: RAM 388 bytes above the 1 KB stack reserve (runs measured used about 150 bytes of that reserve). The
   overlay slot is 2377 bytes, set by boss 3; the jukebox (2342), stage 1 (2246) and the high scores (2231) are close
   behind. XRAM: about 2 KB beside the largest stage and boss, 1.3 KB beside a screen. ROM: 2.3 MB, no limit in sight.
-- Tests: `tests/run.py`, 65 of them, all passing. The web build does not run them.
+- Tests: `tests/run.py`, 66 of them, all passing. The web build does not run them.
 - Speed: no dropped frames at 8 MHz on any stage or boss, on EXPERT. At 7 MHz stage 8's waves drop one or two.
 
-After v2.0.0: Same controls as the other games (2026-12-30, for v2.1.0; the user approved it on hardware): Start pauses, with RESUME and TITLE SCREEN; B or Esc goes back, and on the title only points at QUIT, the last line; Start goes on whatever is chosen; View and Xbox do nothing. New gun buttons: A Vulcan, B Homing, RB Spread, RT sword, LT Hyper Sword; LB (or A+B) Homing Plasma, Y (or A+RB) Wide Shot, X (or B+RB) Homing Missiles: the user's own layout. The title is a list: stage, difficulty, QUIT. TITLE SCREEN goes by the high scores if the score is one for the table. SDK 0.47. High score initials (not yet tried on hardware): every direction chooses a letter, only A enters it, B or Esc goes back.
+After v2.0.0: Same controls as the other games (2026-12-30, for v2.1.0; the user approved it on hardware): Start pauses, with RESUME and TITLE SCREEN; B or Esc goes back, and on the title only points at QUIT, the last line; Start goes on whatever is chosen; View and Xbox do nothing. New gun buttons: A Vulcan, B Homing, RB Spread, RT sword, LT Hyper Sword; LB (or A+B) Homing Plasma, Y (or A+RB) Wide Shot, X (or B+RB) Homing Missiles: the user's own layout. The title is a list: stage, difficulty, QUIT. TITLE SCREEN goes by the high scores if the score is one for the table. SDK 0.47. v2.1.1 (2026-12-31, tried and liked by the user): for the high score initials every direction chooses a letter, only A enters it, B or Esc goes back.
 
 ## The crash fixed last, as a warning
 Losing the last ship during a boss fight left the title without controls or music. The high scores' overlay had
@@ -23,7 +23,7 @@ calls `boss_reset()` first. The tests had missed it because their game overs wer
 `tests/die_fighting.txt` now fails without the fix.
 
 ## Next
-Nothing is agreed. Fix what the user or players find in v2.0.0 first. Not yet confirmed by the user in particular:
+Nothing is agreed. Fix what the user or players find in v2.1.1 first. Not yet confirmed by the user in particular:
 - whether flying into enemies is fair on NORMAL, above all darts and wasps diving at the ship (`BODY_W` and `BODY_H`
   in enemies.c);
 - the gusts in stage 5, and how NORMAL and TEDDY BEAR feel over a whole run;
