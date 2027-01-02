@@ -123,6 +123,8 @@ static void draw_labels(void)
 /* The title's menu: up and down choose a line, and left and right change it. */
 enum { ROW_STAGE, ROW_MODE, ROW_QUIT, TITLE_ROWS };
 static uint8_t title_row;
+/* QUIT is there only if a launcher started us: without one, exit() stops a MiSTer, a Pocket, RetroArch or a web page for good */
+static uint8_t title_rows;
 
 static void title_line(uint8_t row, uint8_t y, const char *t)
 {
@@ -142,7 +144,8 @@ static void title_stage(void)
     hud_center(17, stage_title(first_stage), HC_WHITE);
     static const char *const mode[DIFF_COUNT] = {"<  EXPERT  >", "<  NORMAL  >", "<  TEDDY BEAR  >"};
     title_line(ROW_MODE, 19, mode[difficulty]);
-    title_line(ROW_QUIT, 21, "QUIT");
+    if (title_rows > ROW_QUIT)
+        title_line(ROW_QUIT, 21, "QUIT");
     /* Each mode shows its own high score. */
     hiscore_select(first_stage == SEL_RUSH ? HS_RUSH : difficulty);
     hud_text(0, 5, first_stage == SEL_RUSH ? "RUSH HI" : "HISCORE", HC_CYAN, HC_PANEL);
@@ -397,6 +400,7 @@ static void play_frame(void)
 
 int main(void)
 {
+    title_rows = ria_attr_get(RIA_ATTR_LAUNCHER) > 0 ? TITLE_ROWS : ROW_QUIT;
     xreg_vga_canvas(CANVAS_320X240);
     input_init();
     bg_init();
@@ -437,10 +441,13 @@ int main(void)
             gtimer++;
             if (in_pressed & (IN_UP | IN_DOWN | IN_LEFT | IN_RIGHT | IN_BACK)) {
                 bool back = (in_pressed & (IN_UP | IN_LEFT)) != 0;
-                if (in_pressed & IN_BACK) /* it only points there: nobody leaves by accident */
+                if (in_pressed & IN_BACK) { /* it only points there: nobody leaves by accident */
+                    if (title_rows == ROW_QUIT)
+                        break;
                     title_row = ROW_QUIT;
+                }
                 else if (in_pressed & (IN_UP | IN_DOWN))
-                    title_row = (uint8_t)((title_row + (back ? TITLE_ROWS - 1 : 1)) % TITLE_ROWS);
+                    title_row = (uint8_t)((title_row + (back ? title_rows - 1 : 1)) % title_rows);
                 else if (title_row == ROW_STAGE) /* the stages, then the boss rush and the jukebox */
                     first_stage = (uint8_t)((first_stage + (back ? SEL_COUNT - 1 : 1)) % SEL_COUNT);
                 else if (title_row == ROW_MODE)

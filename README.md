@@ -163,7 +163,9 @@ change it. A (Z or Enter on the keyboard) or Menu goes on.
   **JUKEBOX**: all 24 tracks, with a meter for each voice. There, left and right
   change the track, A (Z) plays or stops it, and B (Esc) goes back.
 - **The difficulty**.
-- **QUIT**. B (Esc) goes to this line, but doesn't leave the game by itself.
+- **QUIT**, if a launcher, such as the
+  [Arcade](https://github.com/jasonfrowe/RP6502_Arcade), started the game. B (Esc)
+  goes to this line, but doesn't leave the game by itself.
 
 Menu (Enter, P or Esc) pauses. Up and down choose **RESUME** or **TITLE
 SCREEN**, and A (Z or Enter) confirms; a score good enough for the high scores still

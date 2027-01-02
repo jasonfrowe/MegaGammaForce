@@ -26,8 +26,8 @@ Up and down on the title screen choose a line, and left and right
 change it: the starting stage, or past stage 9 the BOSS RUSH, all nine
 bosses one after another with its own high scores, or the JUKEBOX, with
 all the music; and the difficulty. NORMAL has half of EXPERT's bullets,
-and TEDDY BEAR adds two ships and armor for each. QUIT is the last
-line; the pause has the way to the title.
+and TEDDY BEAR adds two ships and armor for each. The pause
+has the way to the title. Started from a launcher, the title has QUIT.
 Between stages the story goes on: a gun turns the page, and Start skips
 the scene.
 The stages: the Sky Fortress, the Neon Spires, the Iron Tide, where the

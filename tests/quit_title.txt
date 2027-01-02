@@ -1,6 +1,15 @@
-# QUIT, the last line on the title. B only points at it.
+# QUIT, the last line on the title, is there only from a launcher. B only points at it.
 run 60
 pad 0 connect western sticks
+tap pad:b
+expect title_row 0
+tap pad:up
+expect title_row 1
+tap pad:down
+expect title_row 0
+shot "{out}/alone.png"
+# As if a launcher had started it
+poke title_rows 3
 tap pad:b
 tap pad:b
 expect title_row 2
